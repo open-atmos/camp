@@ -7,12 +7,12 @@
   {
     "name" : "A",
     "type" : "CHEM_SPEC",
-    "absolute tolerance" : 1.0e-8
+    "absolute integration tolerance" : 1.0e-8
   },
   {
     "name" : "B",
     "type" : "CHEM_SPEC",
-    "absolute tolerance" : 1.0e-8
+    "absolute integration tolerance" : 1.0e-8
   },
   {
     "name" : "emissions",
