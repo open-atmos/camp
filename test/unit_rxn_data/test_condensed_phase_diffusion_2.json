@@ -11,7 +11,7 @@
       "phase": "AEROSOL",
       "molecular weight [kg mol-1]": 0.058,
       "density [kg m-3]": 1.0,
-      "absolute tolerance": 1.0e-20
+      "absolute integration tolerance": 1.0e-20
     },
     {
       "name": "organic_sp",
@@ -19,7 +19,7 @@
       "phase": "AEROSOL",
       "molecular weight [kg mol-1]": 0.100,
       "density [kg m-3]": 1.0,
-      "absolute tolerance": 1.0e-20
+      "absolute integration tolerance": 1.0e-20
     },
     {
       "name": "aqueous aerosol",
