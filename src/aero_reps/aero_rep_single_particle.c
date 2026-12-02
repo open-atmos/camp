@@ -287,12 +287,25 @@ void aero_rep_single_particle_get_effective_radius__m(
   }
   int i_phase = aero_phase_idx_temp - total_phases_previous_layers;
 
-  if (partial_deriv) curr_partial = partial_deriv;
+  if (partial_deriv) {
+    double *phase_partial = partial_deriv;
+    for (int i_layer = 0; i_layer < NUM_LAYERS_; ++i_layer) {
+      for (int i_layer_p = 0; i_layer_p < NUM_PHASES_(i_layer); ++i_layer_p) {
+        if (i_layer == i_layer_phase && i_layer_p == i_phase) {
+          curr_partial = phase_partial;            // remember where our phase's block starts
+        } else {
+          for (int i_spec = 0; i_spec < PHASE_NUM_JAC_ELEM_(i_layer, i_layer_p); ++i_spec)
+            phase_partial[i_spec] = ZERO;          // other phases: volume doesn't depend on them
+        }
+        phase_partial += PHASE_NUM_JAC_ELEM_(i_layer, i_layer_p);
+      }
+    }
+  }
+
   double *state = (double *)(model_data->grid_cell_state);
   state += i_part * PARTICLE_STATE_SIZE_ + PHASE_STATE_ID_(i_layer_phase,i_phase);
   aero_phase_get_volume__m3_m3(model_data, PHASE_MODEL_DATA_ID_(i_layer_phase,i_phase),
                                 state, phase_volume, curr_partial);
-  if (partial_deriv) curr_partial += PHASE_NUM_JAC_ELEM_(i_layer_phase,i_phase);
     
   }
 

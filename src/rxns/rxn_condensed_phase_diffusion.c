@@ -392,13 +392,13 @@ void rxn_condensed_phase_diffusion_calc_deriv_contrib(
  * PRODUCTION entries, using the positive coefficients k' and k''.
  *
  * For any state variable X, denote partial derivatives by subscripts
- * (for example, A_X = dA/dX). The geometry-dependent LOSS and PRODUCTION
- * entries accumulated below are:
+ * (for example, A_X = dA/dX). Since jacobian_output forms PRODUCTION minus
+ * LOSS, the geometry-dependent rate partials accumulated below are:
  *
- *   inner LOSS:        Y' [-k' A_X/A + k' V'_X/V' + 2 k' L_X/L]
- *   inner PRODUCTION:  Y''[ k'' A_X/A - k'' V''_X/V'' - 2 k'' L_X/L]
- *   outer LOSS:        Y''[-k'' A_X/A + k'' V''_X/V'' + 2 k'' L_X/L]
- *   outer PRODUCTION:  Y' [ k' A_X/A - k' V'_X/V' - 2 k' L_X/L]
+ *   inner LOSS:        Y' k'  [ A_X/A - V'_X/V' - L_X/L]
+ *   inner PRODUCTION:  Y''k'' [ A_X/A - V''_X/V'' - L_X/L]
+ *   outer LOSS:        Y''k'' [ A_X/A - V''_X/V'' - L_X/L]
+ *   outer PRODUCTION:  Y' k'  [ A_X/A - V'_X/V' - L_X/L]
  *
  * Here L_X = delta'_X + delta''_X; the phase-volume and layer-thickness
  * derivatives are supplied by the aerosol-representation routines.
@@ -496,17 +496,14 @@ void rxn_condensed_phase_diffusion_calc_jac_contrib(ModelData *model_data,
     for (int i_elem = 0; i_elem < NUM_JAC_ELEM_INNER_(i_adj_pairs); ++i_elem) {
       if (PHASE_JAC_ID_INNER_(i_adj_pairs, i_elem) < 0) continue;
 
-      // gamma (Y' loss process): registered to LOSS, so value must be -d(-gamma)/dX = gamma/A*dA/dX - gamma/V'*dV'/dX - gamma/Delta'*dDelta'/dX
-      realtype d_loss = ( - (rate_inner / eff_sa) *
-                             INTERFACE_SURFACE_AREA_JAC_ELEM_(i_elem) +
+      // gamma (Y' loss process): store d(gamma)/dX; jacobian_output subtracts LOSS.
+      realtype d_loss = ( (rate_inner / eff_sa) *
+                             INTERFACE_SURFACE_AREA_JAC_ELEM_(i_elem) -
                          (rate_inner / volume_phase_inner) *
-                             PHASE_VOLUME_JAC_ELEM_INNER_(i_elem) +
+                             PHASE_VOLUME_JAC_ELEM_INNER_(i_elem) -
                          (rate_inner / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem)+LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem)) +
-                          (rate_inner / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem)) + 
-                          (rate_inner / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem))) *
+                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem) +
+                              LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem))) *
                          state[AERO_SPEC_INNER_(i_adj_pairs)];
 
       // beta (Y' gain process): registered to PRODUCTION directly
@@ -515,11 +512,8 @@ void rxn_condensed_phase_diffusion_calc_jac_contrib(ModelData *model_data,
                          (rate_outer / volume_phase_outer) *
                              PHASE_VOLUME_JAC_ELEM_OUTER_(i_elem) -
                          (rate_outer / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem)+LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem)) -
-                         (rate_outer / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem)) -
-                         (rate_outer / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem))) *
+                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem) +
+                              LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem))) *
                          state[AERO_SPEC_OUTER_(i_adj_pairs)];
 
       jacobian_add_value(jac, (unsigned int)PHASE_JAC_ID_INNER_(i_adj_pairs, i_elem),
@@ -530,30 +524,24 @@ void rxn_condensed_phase_diffusion_calc_jac_contrib(ModelData *model_data,
     for (int i_elem = 0; i_elem < NUM_JAC_ELEM_OUTER_(i_adj_pairs); ++i_elem) {
       if (PHASE_JAC_ID_OUTER_(i_adj_pairs, i_elem) < 0) continue;
 
-      // epsilon (Y'' loss process): registered to LOSS, so value must be -d(-epsilon)/dX = epsilon/A*dA/dX - epsilon/V''*dV''/dX - epsilon/Delta''*dDelta''/dX
-      realtype d_loss = ( - (rate_outer / eff_sa) *
-                             INTERFACE_SURFACE_AREA_JAC_ELEM_(i_elem) +
+      // epsilon (Y'' loss process): store d(epsilon)/dX; jacobian_output subtracts LOSS.
+      realtype d_loss = ( (rate_outer / eff_sa) *
+                             INTERFACE_SURFACE_AREA_JAC_ELEM_(i_elem) -
                          (rate_outer / volume_phase_outer) *
-                             PHASE_VOLUME_JAC_ELEM_OUTER_(i_elem) +
+                             PHASE_VOLUME_JAC_ELEM_OUTER_(i_elem) -
                          (rate_outer / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem)+LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem)) +
-                         (rate_outer / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem)) +
-                         (rate_outer / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem))) *
+                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem) +
+                              LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem))) *
                          state[AERO_SPEC_OUTER_(i_adj_pairs)];
 
-      // alpha (Y'' gain process): registered to PRODUCTION directly, alpha has no Delta'' dependence
+      // alpha (Y'' gain process): registered to PRODUCTION directly.
       realtype d_prod = ( (rate_inner / eff_sa) *
                              INTERFACE_SURFACE_AREA_JAC_ELEM_(i_elem) -
                          (rate_inner / volume_phase_inner) *
                              PHASE_VOLUME_JAC_ELEM_INNER_(i_elem) -
                          (rate_inner / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem)+LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem)) - 
-                         (rate_inner / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem)) - 
-                          (rate_inner / layer_thickness) *
-                             (LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem))) *
+                             (LAYER_THICKNESS_JAC_ELEM_INNER_(i_elem) +
+                              LAYER_THICKNESS_JAC_ELEM_OUTER_(i_elem))) *
                          state[AERO_SPEC_INNER_(i_adj_pairs)];
 
       jacobian_add_value(jac, (unsigned int)PHASE_JAC_ID_OUTER_(i_adj_pairs, i_elem),

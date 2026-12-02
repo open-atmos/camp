@@ -355,32 +355,50 @@ int test_effective_radius(ModelData * model_data, N_Vector state) {
   ret_val += ASSERT_MSG(fabs(phase_volume_3-volume_density_top_bread) < 1.0e-6*volume_density_top_bread,
                         "Bad phase volume");
 
+  // JAM PHASE
   ret_val += ASSERT_MSG(partial_deriv_1[0] == 999.9,
                         "Bad Jacobian (-1)");
+  for( int i = 1; i < 6; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_1[i] == ZERO,
+                          "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_1[6] - 1.0 / DENSITY_rasberry) <
+                        1.0e-10 * partial_deriv_1[6], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_1[7] - 1.0 / DENSITY_honey) <
+                        1.0e-10 * partial_deriv_1[7], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_1[8] - 1.0 / DENSITY_sugar) <
+                        1.0e-10 * partial_deriv_1[8], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_1[9] - 1.0 / DENSITY_lemon) <
+                        1.0e-10 * partial_deriv_1[9], "Bad Jacobian element");
+  for( int i = 10; i < 20; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_1[i] == ZERO,
+                          "Bad Jacobian element");
+
+  // TOP BREAD PHASE
   ret_val += ASSERT_MSG(partial_deriv_2[0] == 999.9,
                         "Bad Jacobian (-1)");
+  for( int i = 1; i < 17; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_2[i] == ZERO,
+                          "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[17] - 1.0 / DENSITY_wheat) <
+                        1.0e-10 * partial_deriv_2[17], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[18] - 1.0 / DENSITY_water) <
+                        1.0e-10 * partial_deriv_2[18], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[19] - 1.0 / DENSITY_salt) <
+                        1.0e-10 * partial_deriv_2[19], "Bad Jacobian element");
+
+  // BOTTOM BREAD PHASE
   ret_val += ASSERT_MSG(partial_deriv_3[0] == 999.9,
                         "Bad Jacobian (-1)");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_1[1] - 1.0 / DENSITY_rasberry) <
-                        1.0e-10 * partial_deriv_1[1], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_1[2] - 1.0 / DENSITY_honey) <
-                        1.0e-10 * partial_deriv_1[2], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_1[3] - 1.0 / DENSITY_sugar) <
-                        1.0e-10 * partial_deriv_1[3], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_1[4] - 1.0 / DENSITY_lemon) <
-                        1.0e-10 * partial_deriv_1[4], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_2[1] - 1.0 / DENSITY_wheat) <
-                        1.0e-10 * partial_deriv_2[1], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_2[2] - 1.0 / DENSITY_water) <
-                        1.0e-10 * partial_deriv_2[2], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_2[3] - 1.0 / DENSITY_salt) <
-                        1.0e-10 * partial_deriv_2[3], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_3[1] - 1.0 / DENSITY_wheat) <
                         1.0e-10 * partial_deriv_3[1], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_3[2] - 1.0 / DENSITY_water) <
                         1.0e-10 * partial_deriv_3[2], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_3[3] - 1.0 / DENSITY_salt) <
                         1.0e-10 * partial_deriv_3[3], "Bad Jacobian element");
+  for( int i = 4; i < 20; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_3[i] == ZERO,
+                          "Bad Jacobian element");
+  
   ret_val += ASSERT_MSG(partial_deriv_1[N_JAC_ELEM+1] = 999.9,
                         "Bad Jacobian (end+1)");
   ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] = 999.9,
