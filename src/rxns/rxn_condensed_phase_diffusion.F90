@@ -64,7 +64,6 @@ module camp_rxn_condensed_phase_diffusion
 #define NUM_INT_PROP_ 2
 #define NUM_REAL_PROP_ 0
 #define NUM_ENV_PARAM_ 0
-#define BLOCK_SIZE_ 1000
 
 #define DIFF_COEFF_INNER_(x) this%condensed_data_real(NUM_REAL_PROP_ + (x)) 
 #define DIFF_COEFF_OUTER_(x) this%condensed_data_real(NUM_REAL_PROP_ + NUM_ADJACENT_PAIRS_ + (x))
@@ -165,7 +164,7 @@ contains
     type(index_pair_t), allocatable :: adjacent_phases(:)
     integer(kind=i_kind), allocatable :: phase_ids(:)
     real(kind=dp) :: temp_real
-    integer(kind=i_kind) :: max_jac_elem
+    integer(kind=i_kind) :: max_jac_elem, total_jac_elem, pair_jac_elem
 
     ! Get the property set
     if (.not. associated(this%property_set)) call die_msg(300992470, &
@@ -233,12 +232,13 @@ contains
     call assert_msg(379981970, size(diffusion_species_names) .le. 2, &
        "Too many diffusing species in diffusion_species_names array.") 
     
-    ! Allocate space in the condensed data arrays early so macros can be used
-    ! TODO: allocate int data and real data once length is known
-    allocate(this%condensed_data_int(BLOCK_SIZE_ * 100 ))
-    allocate(this%condensed_data_real(BLOCK_SIZE_ * 100 ))
-    this%condensed_data_int(:) = int(0, kind=i_kind)
-    this%condensed_data_real(:) = real(0.0, kind=dp)
+    error_msg = " for condensed phase diffusion of aerosol species '"// &
+                diffusion_species_names(1)%string//"' to aerosol species '"// &
+                diffusion_species_names(SIZE(diffusion_species_names))%string
+    call assert_msg(161043212, associated(aero_rep), &
+            "Missing aerosol representation"//error_msg)
+    call assert_msg(411220610, size(aero_rep).gt.0, &
+            "Missing aerosol representation"//error_msg)
 
     ! Check that the species exist in adjacent layers. 
     ! For the modal/binned aerosol representation (no layers) the adjacent_phases array
@@ -246,16 +246,32 @@ contains
     ! Accumulate adjacent phase pairs from all aerosol representations
     allocate(adj_phase_size(size(aero_rep)))
     num_adjacent_pairs = 0
+    total_jac_elem = 0
+    max_jac_elem = 0
     do i_aero_rep = 1, size(aero_rep)
       adjacent_phases = aero_rep(i_aero_rep)%val%adjacent_phases(diffusion_phase_names(1)%string, &
          diffusion_phase_names(SIZE(diffusion_phase_names))%string)
       adj_phase_size(i_aero_rep) = size(adjacent_phases)
       num_adjacent_pairs = num_adjacent_pairs + size(adjacent_phases)
+      do i = 1, size(adjacent_phases)
+        pair_jac_elem = aero_rep(i_aero_rep)%val%num_jac_elem(adjacent_phases(i)%first_) + &
+                        aero_rep(i_aero_rep)%val%num_jac_elem(adjacent_phases(i)%second_)
+        total_jac_elem = total_jac_elem + pair_jac_elem
+        max_jac_elem = max(max_jac_elem, pair_jac_elem)
+      end do
     end do
+    call assert_msg(051987857, num_adjacent_pairs .gt. 0, &
+       "No adjacent phases found condensed phase diffusion reaction.")
+
+    ! Match the packed integer and real layouts shared with the C solver.
+    allocate(this%condensed_data_int(NUM_INT_PROP_ + 14*num_adjacent_pairs + total_jac_elem))
+    allocate(this%condensed_data_real(NUM_REAL_PROP_ + 2*num_adjacent_pairs + 25*max_jac_elem))
+    this%condensed_data_int(:) = int(0, kind=i_kind)
+    this%condensed_data_real(:) = real(0.0, kind=dp)
     NUM_ADJACENT_PAIRS_ = num_adjacent_pairs
+    MAX_JAC_ELEM_ = max_jac_elem
 
     i_adj_pairs = 0
-    max_jac_elem = 0
     allocate(diffusion_phase_names_inner(num_adjacent_pairs))
     allocate(diffusion_phase_names_outer(num_adjacent_pairs))
     allocate(diffusion_species_names_inner(num_adjacent_pairs))
@@ -276,9 +292,6 @@ contains
         else
           NUM_JAC_ELEM_TOTAL_(i_adj_pairs) = NUM_JAC_ELEM_TOTAL_(i_adj_pairs-1) + NUM_JAC_ELEM_INNER_(i_adj_pairs-1) + NUM_JAC_ELEM_OUTER_(i_adj_pairs-1)
         end if
-        max_jac_elem = max(max_jac_elem, &
-                            NUM_JAC_ELEM_INNER_(i_adj_pairs) + NUM_JAC_ELEM_OUTER_(i_adj_pairs))
-
         inner_phase_name = aero_rep(i_aero_rep)%val%aero_phase(adjacent_phases(i)%first_)%val%name()
         outer_phase_name = aero_rep(i_aero_rep)%val%aero_phase(adjacent_phases(i)%second_)%val%name()
 
@@ -307,8 +320,6 @@ contains
               adjacent_phases(i)%second_, diffusion_species_names_outer(i_adj_pairs)%string)
       end do
     end do
-    MAX_JAC_ELEM_ = max_jac_elem
-
     if (i_adj_pairs .ne. NUM_ADJACENT_PAIRS_ .or. &
         size(diffusion_phase_names_inner) .ne. NUM_ADJACENT_PAIRS_ .or. &
         size(diffusion_phase_names_outer) .ne. NUM_ADJACENT_PAIRS_ .or. &
@@ -316,9 +327,6 @@ contains
         size(diffusion_species_names_outer) .ne. NUM_ADJACENT_PAIRS_) then
       call die_msg(286189821, "Mismatch between number of adjacent phase pairs and number of diffusion species.")
     end if
-
-    call assert_msg(051987857, num_adjacent_pairs .gt. 0, &
-       "No adjacent phases found condensed phase diffusion reaction.")
 
     ! Create the arrays of diffusion coefficients for each adjacent phase pair
     found_inner_coeff = .false.
@@ -352,17 +360,6 @@ contains
     call assert_msg(857293145, found_outer_coeff, "Missing diffusion coefficient [m2 s-1] for species '"// &
                     diffusion_species_names(SIZE(diffusion_species_names))%string//"' in phase '"// &
                     diffusion_phase_names(SIZE(diffusion_phase_names))%string//"'.")
-
-    ! Set up a general error message
-    error_msg = " for condensed phase diffusion of aerosol species '"// &
-                diffusion_species_names(1)%string//"' to aerosol species '"// &
-                diffusion_species_names(SIZE(diffusion_species_names))%string
-
-    ! Check for aerosol representations
-    call assert_msg(161043212, associated(aero_rep), &
-            "Missing aerosol representation"//error_msg)
-    call assert_msg(411220610, size(aero_rep).gt.0, &
-            "Missing aerosol representation"//error_msg)
 
     ! Save space for the environment-dependent parameters
     this%num_env_params = NUM_ENV_PARAM_

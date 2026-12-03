@@ -133,7 +133,7 @@ contains
     ! Variables for diffusion coefficient testing
     type(mechanism_data_t), pointer :: mechanism
     class(rxn_data_t), pointer :: rxn
-    integer(kind=i_kind) :: i_rxn, num_adjacent_pairs
+    integer(kind=i_kind) :: i_rxn, num_adjacent_pairs, total_jac_elem, max_jac_elem, pair_jac_elem
     real(kind=dp) :: diff_coeff_expected
     integer(kind=i_kind) :: num_int_prop
     real(kind=dp), allocatable :: diff_coeff_inner(:), diff_coeff_outer(:)
@@ -668,7 +668,23 @@ contains
             class is (rxn_condensed_phase_diffusion_t)
               ! Get the number of adjacent phase pairs
               num_adjacent_pairs = rxn_diffusion%condensed_data_int(1)
-              
+              total_jac_elem = 0
+              max_jac_elem = 0
+              do i = 1, num_adjacent_pairs
+                pair_jac_elem = rxn_diffusion%condensed_data_int(2 + 2*num_adjacent_pairs + i) + &
+                                rxn_diffusion%condensed_data_int(2 + 3*num_adjacent_pairs + i)
+                total_jac_elem = total_jac_elem + pair_jac_elem
+                max_jac_elem = max(max_jac_elem, pair_jac_elem)
+              end do
+              call assert_msg(245911801, size(rxn_diffusion%condensed_data_int) .eq. &
+                              2 + 14*num_adjacent_pairs + total_jac_elem, &
+                              "Unexpected condensed integer data size.")
+              call assert_msg(245911802, rxn_diffusion%condensed_data_int(2) .eq. max_jac_elem, &
+                              "Unexpected maximum Jacobian element count.")
+              call assert_msg(245911803, size(rxn_diffusion%condensed_data_real) .eq. &
+                              2*num_adjacent_pairs + 25*max_jac_elem, &
+                              "Unexpected condensed real data size.")
+
               ! Allocate arrays for diffusion coefficients
               if (.not. allocated(diff_coeff_inner)) then
                 allocate(diff_coeff_inner(num_adjacent_pairs))
