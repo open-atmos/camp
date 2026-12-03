@@ -220,7 +220,7 @@ contains
     ! to the second element of the diffusion_phase_names and diffusion_species_names
     ! arrays for indexing purposes.
     if (allocated(diffusion_species_names) .and. size(diffusion_species_names) .ge. 2) then
-      if (len_trim(diffusion_species_names(2)%string) == 0) then
+      if (species%size() == 1) then
         diffusion_phase_names(2) = diffusion_phase_names(1)
         diffusion_species_names(2) = diffusion_species_names(1)
       end if
