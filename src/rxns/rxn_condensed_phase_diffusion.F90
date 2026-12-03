@@ -274,7 +274,7 @@ contains
         if (i_adj_pairs == 1) then
           NUM_JAC_ELEM_TOTAL_(i_adj_pairs) = 0
         else
-          NUM_JAC_ELEM_TOTAL_(i_adj_pairs) = NUM_JAC_ELEM_TOTAL_(i_adj_pairs-1) + NUM_JAC_ELEM_INNER_(i_adj_pairs) + NUM_JAC_ELEM_OUTER_(i_adj_pairs)
+          NUM_JAC_ELEM_TOTAL_(i_adj_pairs) = NUM_JAC_ELEM_TOTAL_(i_adj_pairs-1) + NUM_JAC_ELEM_INNER_(i_adj_pairs-1) + NUM_JAC_ELEM_OUTER_(i_adj_pairs-1)
         end if
         max_jac_elem = max(max_jac_elem, &
                             NUM_JAC_ELEM_INNER_(i_adj_pairs) + NUM_JAC_ELEM_OUTER_(i_adj_pairs))
