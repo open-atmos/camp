@@ -287,6 +287,9 @@ void aero_rep_single_particle_get_effective_radius__m(
   }
   int i_phase = aero_phase_idx_temp - total_phases_previous_layers;
 
+  // The partial derivaties cover ever species in the particle. Only
+  // phase's species contribute to the partial derivatives. All other 
+  // species are set to zero.
   if (partial_deriv) {
     double *phase_partial = partial_deriv;
     for (int i_layer = 0; i_layer < NUM_LAYERS_; ++i_layer) {
@@ -425,63 +428,44 @@ void aero_rep_single_particle_get_interface_surface_area__m2(
   *surface_area = f_first * f_second * 4 * M_PI * pow(radius, 2.0);
 
 
-  // Calculate the partial derivatives for each layer/phase combination. 
+  /* Calculate the partial derivatives for each layer/phase combination.
+   * With A = f_first * f_second * 4 pi r^2, for a species X with
+   * dV/dX = v (already in *partial_deriv):
+   *   dA/dX = 4 pi r^2 (f_second df_first/dX + f_first df_second/dX)
+   *           + (2 f_first f_second / r) v   [only if X is inside the
+   *                                            interface radius]
+   * where df/dX = (V_layer - V_phase) v / V_layer^2 for X in the phase and
+   * -V_phase v / V_layer^2 for X in another phase of the same layer.
+   */
   if (!partial_deriv) return;
+  double sphere_area = 4.0 * M_PI * pow(radius, 2.0);
   i_phase_count = 0;
   for (int i_layer = 0; i_layer < NUM_LAYERS_; ++i_layer) {
     for (int i_phase = 0; i_phase < NUM_PHASES_(i_layer); ++i_phase) {
-      double *state = (double *)(model_data->grid_cell_state);
-      state += i_part * PARTICLE_STATE_SIZE_ + PHASE_STATE_ID_(i_layer,i_phase);
-      double volume_phase;
-      aero_phase_get_volume__m3_m3(model_data, PHASE_MODEL_DATA_ID_(i_layer,i_phase),
-                                       state, &(volume_phase), NULL);
-      for (int i_spec = 0; i_spec < PHASE_NUM_JAC_ELEM_(i_layer,i_phase); ++i_spec) {
-        // layer = layer_first, phase = aero_phase_idx_first 
-        if (i_layer == layer_first && i_phase_count == aero_phase_idx_first) {
-          *partial_deriv =
-              (((total_volume_layer_first - volume_phase_first) * 
-              pow(total_volume_layer_first, -2.0) * f_second * (*surface_area)) +
-              2.0 * f_first * f_second * pow(radius, -1.0))  * (*partial_deriv);
-          ++partial_deriv;
-        }
-        // layer = layer_first, phase != aero_phase_idx_first
-        else if (i_layer == layer_first && i_phase_count != aero_phase_idx_first) {
-          *partial_deriv =
-              (((-1 * volume_phase) * pow(total_volume_layer_first, -2.0) * 
-              f_second * (*surface_area)) + 2.0 * f_first * f_second * 
-              pow(radius, -1.0))  * (*partial_deriv);
-          ++partial_deriv;
-        }
-        // layer = layer_second, phase = aero_phase_idx_second
-        else if (i_layer == layer_second && i_phase_count == aero_phase_idx_second) {
-          *partial_deriv =
-              (((total_volume_layer_second - volume_phase_second) *
-              pow(total_volume_layer_second, -2.0) * f_first * (*surface_area)) +
-              2.0 * f_first * f_second * pow(radius, -1.0))  * (*partial_deriv);
-          ++partial_deriv;
-        }
-        // layer = layer_second, phase != aero_phase_idx_second
-        else if (i_layer == layer_second && i_phase_count != aero_phase_idx_second) {
-          *partial_deriv =
-              (((-1 * volume_phase) * pow(total_volume_layer_second, -2.0) *
-              f_first * (*surface_area)) + 2.0 * f_first * f_second *
-              pow(radius, -1.0))  * (*partial_deriv);
-          ++partial_deriv;
-        }
-        else if (i_layer < layer_first) {
-          *partial_deriv = 2.0 * f_first * f_second * pow(radius, -1.0) * (*partial_deriv);
-          ++partial_deriv;
-        }
-        // Set partial_derivative = 0 for all other layers. 
-        else if (i_layer > layer_second) {
-          *(partial_deriv++) = ZERO;
-        }
-        else {
-            printf("\n\nERROR No conditions met for surface area partial derivative.\n\n");
-            exit(1);
-        }
+      double d_area_d_volume = ZERO;
+      if (i_layer == layer_first) {
+        double d_f_first =
+            (i_phase_count == aero_phase_idx_first
+                 ? total_volume_layer_first - volume_phase_first
+                 : -volume_phase_first) *
+            pow(total_volume_layer_first, -2.0);
+        d_area_d_volume += sphere_area * f_second * d_f_first;
       }
-    ++i_phase_count;
+      if (i_layer == layer_second) {
+        double d_f_second =
+            (i_phase_count == aero_phase_idx_second
+                 ? total_volume_layer_second - volume_phase_second
+                 : -volume_phase_second) *
+            pow(total_volume_layer_second, -2.0);
+        d_area_d_volume += sphere_area * f_first * d_f_second;
+      }
+      if (i_layer <= layer_interface)
+        d_area_d_volume += 2.0 * f_first * f_second / radius;
+      for (int i_spec = 0; i_spec < PHASE_NUM_JAC_ELEM_(i_layer,i_phase); ++i_spec) {
+        *partial_deriv = d_area_d_volume * (*partial_deriv);
+        ++partial_deriv;
+      }
+      ++i_phase_count;
     }
   }
   return;
