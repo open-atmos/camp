@@ -355,32 +355,50 @@ int test_effective_radius(ModelData * model_data, N_Vector state) {
   ret_val += ASSERT_MSG(fabs(phase_volume_3-volume_density_top_bread) < 1.0e-6*volume_density_top_bread,
                         "Bad phase volume");
 
+  // JAM PHASE
   ret_val += ASSERT_MSG(partial_deriv_1[0] == 999.9,
                         "Bad Jacobian (-1)");
+  for( int i = 1; i < 6; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_1[i] == ZERO,
+                          "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_1[6] - 1.0 / DENSITY_rasberry) <
+                        1.0e-10 * partial_deriv_1[6], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_1[7] - 1.0 / DENSITY_honey) <
+                        1.0e-10 * partial_deriv_1[7], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_1[8] - 1.0 / DENSITY_sugar) <
+                        1.0e-10 * partial_deriv_1[8], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_1[9] - 1.0 / DENSITY_lemon) <
+                        1.0e-10 * partial_deriv_1[9], "Bad Jacobian element");
+  for( int i = 10; i < 20; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_1[i] == ZERO,
+                          "Bad Jacobian element");
+
+  // TOP BREAD PHASE
   ret_val += ASSERT_MSG(partial_deriv_2[0] == 999.9,
                         "Bad Jacobian (-1)");
+  for( int i = 1; i < 17; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_2[i] == ZERO,
+                          "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[17] - 1.0 / DENSITY_wheat) <
+                        1.0e-10 * partial_deriv_2[17], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[18] - 1.0 / DENSITY_water) <
+                        1.0e-10 * partial_deriv_2[18], "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[19] - 1.0 / DENSITY_salt) <
+                        1.0e-10 * partial_deriv_2[19], "Bad Jacobian element");
+
+  // BOTTOM BREAD PHASE
   ret_val += ASSERT_MSG(partial_deriv_3[0] == 999.9,
                         "Bad Jacobian (-1)");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_1[1] - 1.0 / DENSITY_rasberry) <
-                        1.0e-10 * partial_deriv_1[1], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_1[2] - 1.0 / DENSITY_honey) <
-                        1.0e-10 * partial_deriv_1[2], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_1[3] - 1.0 / DENSITY_sugar) <
-                        1.0e-10 * partial_deriv_1[3], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_1[4] - 1.0 / DENSITY_lemon) <
-                        1.0e-10 * partial_deriv_1[4], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_2[1] - 1.0 / DENSITY_wheat) <
-                        1.0e-10 * partial_deriv_2[1], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_2[2] - 1.0 / DENSITY_water) <
-                        1.0e-10 * partial_deriv_2[2], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(fabs(partial_deriv_2[3] - 1.0 / DENSITY_salt) <
-                        1.0e-10 * partial_deriv_2[3], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_3[1] - 1.0 / DENSITY_wheat) <
                         1.0e-10 * partial_deriv_3[1], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_3[2] - 1.0 / DENSITY_water) <
                         1.0e-10 * partial_deriv_3[2], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_3[3] - 1.0 / DENSITY_salt) <
                         1.0e-10 * partial_deriv_3[3], "Bad Jacobian element");
+  for( int i = 4; i < 20; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_3[i] == ZERO,
+                          "Bad Jacobian element");
+  
   ret_val += ASSERT_MSG(partial_deriv_1[N_JAC_ELEM+1] = 999.9,
                         "Bad Jacobian (end+1)");
   ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] = 999.9,
@@ -485,73 +503,123 @@ int test_surface_area_layer(ModelData * model_data, N_Vector state) {
                         "Bad surface area layer");
 
   // calculate the partial derivatives
+  double sphere_area = 4.0 * 3.14159265359 * pow(eff_rad_expected, 2.0);
   double d_eff_sa_below_dx = (2.0 * f_jam * f_bread * pow(volume_density * 3.0 / 4.0 / 3.14159265359, -1.0 / 3.0));
   double d_eff_sa_filling_jam_dx = ((volume_density_layer_2 - volume_density_jam) *
-              pow(volume_density_layer_2, -2.0) * f_bread * eff_sa_expected) +
-              (2.0 * f_jam * f_bread * pow(volume_density * 3.0 / 4.0 / 3.14159265359, -1.0 / 3.0)) ;
+              pow(volume_density_layer_2, -2.0) * f_bread * sphere_area) +
+              d_eff_sa_below_dx;
   double d_eff_sa_top_bread_bread_dx = ((volume_density_layer_3 - volume_density_bread) *
-              pow(volume_density_layer_3, -2.0) * f_jam * eff_sa_expected) +
-              (2.0 * f_jam * f_bread * pow(volume_density * 3.0 / 4.0 / 3.14159265359, -1.0 / 3.0)) ;
-  // calculate the partial derivatives of the other phases in the first and second layers
-  double d_eff_sa_filling_almond_butter_dx = ((-1 * volume_density_almond_butter) *
-              pow(volume_density_layer_2, -2.0) * f_bread * eff_sa_expected) +
-              (2.0 * f_jam * f_bread * pow(volume_density * 3.0 / 4.0 / 3.14159265359, -1.0 / 3.0)) ;
-  double d_eff_sa_filling_bread_dx = ((-1 * volume_density_bread) *
-              pow(volume_density_layer_2, -2.0) * f_bread * eff_sa_expected) +
-              (2.0 * f_jam * f_bread * pow(volume_density * 3.0 / 4.0 / 3.14159265359, -1.0 / 3.0)) ;
-  double d_eff_sa_top_bread_almond_butter_dx = ((-1 * volume_density_almond_butter) *
-              pow(volume_density_layer_3, -2.0) * f_jam * eff_sa_expected) +
-              (2.0 * f_jam * f_bread * pow(volume_density * 3.0 / 4.0 / 3.14159265359, -1.0 / 3.0)) ;
+              pow(volume_density_layer_3, -2.0) * f_jam * sphere_area);
+  // calculate the partial derivatives of the other phases in the first and
+  // second layers; these change the layer volume but not the jam or bread
+  // volume, so df/dV = -V_jam / V_layer^2 (filling) or -V_bread / V_layer^2
+  // (top)
+  double d_eff_sa_filling_almond_butter_dx = ((-1 * volume_density_jam) *
+              pow(volume_density_layer_2, -2.0) * f_bread * sphere_area) +
+              d_eff_sa_below_dx;
+  double d_eff_sa_filling_bread_dx = d_eff_sa_filling_almond_butter_dx;
+  double d_eff_sa_top_bread_almond_butter_dx = ((-1 * volume_density_bread) *
+              pow(volume_density_layer_3, -2.0) * f_jam * sphere_area);
 
   // test the partial derivatives 
   ret_val += ASSERT_MSG(partial_deriv[0] == 999.9,
                         "Bad Jacobian (-1)");
-  ret_val += ASSERT_MSG(partial_deriv_2[0] == 999.9,
-                        "Bad Jacobian (-1)");
 
   ret_val += ASSERT_MSG(fabs(partial_deriv[1] - d_eff_sa_below_dx / DENSITY_wheat) <
-                        1.0e-10 * partial_deriv[1], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[1]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[2] - d_eff_sa_below_dx / DENSITY_water) <
-                        1.0e-10 * partial_deriv[2], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[2]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[3] - d_eff_sa_below_dx / DENSITY_salt) <
-                        1.0e-10 * partial_deriv[3], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[3]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[4] - d_eff_sa_below_dx / DENSITY_almonds) <
-                        1.0e-10 * partial_deriv[4], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[4]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[5] - d_eff_sa_below_dx / DENSITY_sugar) <
-                        1.0e-10 * partial_deriv[5], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[5]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[6] - d_eff_sa_filling_jam_dx / DENSITY_rasberry) <
-                        1.0e-10 * partial_deriv[6], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[6]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[7] - d_eff_sa_filling_jam_dx / DENSITY_honey) <
-                        1.0e-10 * partial_deriv[7], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[7]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[8] - d_eff_sa_filling_jam_dx / DENSITY_sugar) <
-                        1.0e-10 * partial_deriv[8], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[8]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[9] - d_eff_sa_filling_jam_dx / DENSITY_lemon) <
-                        1.0e-10 * partial_deriv[9], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[9]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[10] - d_eff_sa_filling_almond_butter_dx / DENSITY_almonds) <
-                        1.0e-10 * partial_deriv[10], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[10]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[11] - d_eff_sa_filling_almond_butter_dx / DENSITY_sugar) <
-                        1.0e-10 * partial_deriv[11], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[11]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[12] - d_eff_sa_filling_bread_dx / DENSITY_wheat) <
-                        1.0e-10 * partial_deriv[12], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[12]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[13] - d_eff_sa_filling_bread_dx / DENSITY_water) <
-                        1.0e-10 * partial_deriv[13], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[13]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[14] - d_eff_sa_filling_bread_dx / DENSITY_salt) <
-                        1.0e-10 * partial_deriv[14], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[14]), "Bad Jacobian element");
   // the absolute value is needed here since the partial derivative is negative
   ret_val += ASSERT_MSG(fabs(partial_deriv[15] - d_eff_sa_top_bread_almond_butter_dx / DENSITY_almonds) <
                         1.0e-10 * fabs(partial_deriv[15]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[16] - d_eff_sa_top_bread_almond_butter_dx / DENSITY_sugar) <
                         1.0e-10 * fabs(partial_deriv[16]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[17] - d_eff_sa_top_bread_bread_dx / DENSITY_wheat) <
-                        1.0e-10 * partial_deriv[17], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[17]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[18] - d_eff_sa_top_bread_bread_dx / DENSITY_water) <
-                        1.0e-10 * partial_deriv[18], "Bad Jacobian element");
+                        1.0e-10 * fabs(partial_deriv[18]), "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv[19] - d_eff_sa_top_bread_bread_dx / DENSITY_salt) <
-                        1.0e-10 * partial_deriv[19], "Bad Jacobian element");
-
+                        1.0e-10 * fabs(partial_deriv[19]), "Bad Jacobian element");
   for( int i = 15; i < 20; ++i )
     ret_val += ASSERT_MSG(partial_deriv_2[i] == ZERO,
                           "Bad Jacobian element");
+
+  double sphere_area_2 = 4.0 * 3.14159265359 * pow(eff_rad_expected_2, 2.0);
+  double d_eff_sa_below_dx_2 = (2.0 * f_jam * f_bread * pow(volume_density_2 * 3.0 / 4.0 / 3.14159265359, -1.0 / 3.0));
+  double d_eff_sa_filling_jam_dx_2 = ((volume_density_layer_2 - volume_density_jam) *
+              pow(volume_density_layer_2, -2.0) * f_bread * sphere_area_2);
+  double d_eff_sa_bottom_bread_bread_dx_2 = ((volume_density_layer_3 - volume_density_bread) *
+              pow(volume_density_layer_3, -2.0) * f_jam * sphere_area_2) +
+              d_eff_sa_below_dx_2;
+  // calculate the partial derivatives of the other phases in the first and
+  // second layers; these change the layer volume but not the jam or bread
+  // volume, so df/dV = -V_jam / V_layer^2 (filling) or -V_bread / V_layer^2
+  // (top)
+  double d_eff_sa_filling_almond_butter_dx_2 = ((-1 * volume_density_jam) *
+              pow(volume_density_layer_2, -2.0) * f_bread * sphere_area_2);
+  double d_eff_sa_filling_bread_dx_2 = d_eff_sa_filling_almond_butter_dx_2;
+  double d_eff_sa_bottom_bread_almond_butter_dx_2 = ((-1 * volume_density_bread) *
+              pow(volume_density_layer_3, -2.0) * f_jam * sphere_area_2) +
+              d_eff_sa_below_dx_2;
+
+  ret_val += ASSERT_MSG(partial_deriv_2[0] == 999.9,
+                        "Bad Jacobian (-1)");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[1] - d_eff_sa_bottom_bread_bread_dx_2 / DENSITY_wheat) <
+                        1.0e-10 * fabs(partial_deriv_2[1]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[2] - d_eff_sa_bottom_bread_bread_dx_2 / DENSITY_water) <
+                        1.0e-10 * fabs(partial_deriv_2[2]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[3] - d_eff_sa_bottom_bread_bread_dx_2 / DENSITY_salt) <
+                        1.0e-10 * fabs(partial_deriv_2[3]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[4] - d_eff_sa_bottom_bread_almond_butter_dx_2 / DENSITY_almonds) <
+                        1.0e-10 * fabs(partial_deriv_2[4]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[5] - d_eff_sa_bottom_bread_almond_butter_dx_2 / DENSITY_sugar) <
+                        1.0e-10 * fabs(partial_deriv_2[5]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[6] - d_eff_sa_filling_jam_dx_2 / DENSITY_rasberry) <
+                        1.0e-10 * fabs(partial_deriv_2[6]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[7] - d_eff_sa_filling_jam_dx_2 / DENSITY_honey) <
+                        1.0e-10 * fabs(partial_deriv_2[7]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[8] - d_eff_sa_filling_jam_dx_2 / DENSITY_sugar) <
+                        1.0e-10 * fabs(partial_deriv_2[8]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[9] - d_eff_sa_filling_jam_dx_2 / DENSITY_lemon) <
+                        1.0e-10 * fabs(partial_deriv_2[9]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[10] - d_eff_sa_filling_almond_butter_dx_2 / DENSITY_almonds) <
+                        1.0e-10 * fabs(partial_deriv_2[10]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[11] - d_eff_sa_filling_almond_butter_dx_2 / DENSITY_sugar) <
+                        1.0e-10 * fabs(partial_deriv_2[11]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[12] - d_eff_sa_filling_bread_dx_2 / DENSITY_wheat) <
+                        1.0e-10 * fabs(partial_deriv_2[12]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[13] - d_eff_sa_filling_bread_dx_2 / DENSITY_water) <
+                        1.0e-10 * fabs(partial_deriv_2[13]), "Bad Jacobian element");
+  ret_val += ASSERT_MSG(fabs(partial_deriv_2[14] - d_eff_sa_filling_bread_dx_2 / DENSITY_salt) <
+                        1.0e-10 * fabs(partial_deriv_2[14]), "Bad Jacobian element");
+  for( int i = 15; i < 20; ++i )
+    ret_val += ASSERT_MSG(partial_deriv_2[i] == ZERO,
+                          "Bad Jacobian element");
+                      
   
   return ret_val;
 }
