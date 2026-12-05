@@ -186,7 +186,7 @@ int test_effective_layer_radius(ModelData * model_data, N_Vector state) {
                         1.0e-10 * partial_deriv_2[18], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_2[19] - d_eff_layer_rad_dx / DENSITY_salt) <
                         1.0e-10 * partial_deriv_2[19], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
 
   return ret_val;
@@ -306,7 +306,7 @@ int test_effective_radius(ModelData * model_data, N_Vector state) {
                         1.0e-10 * partial_deriv_2[18], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_2[19] - d_eff_rad_dx / DENSITY_salt) <
                         1.0e-10 * partial_deriv_2[19], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
 
   return ret_val;
@@ -381,11 +381,11 @@ int test_effective_radius(ModelData * model_data, N_Vector state) {
                         1.0e-10 * partial_deriv_3[2], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_3[3] - 1.0 / DENSITY_salt) <
                         1.0e-10 * partial_deriv_3[3], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(partial_deriv_1[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_1[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
-  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
-  ret_val += ASSERT_MSG(partial_deriv_3[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_3[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
   return ret_val;
  }
@@ -723,7 +723,7 @@ int test_number_concentration(ModelData * model_data, N_Vector state) {
   ret_val += ASSERT_MSG(fabs(num_conc-PART_NUM_CONC) < 1.0e-10*PART_NUM_CONC,
                         "Bad number concentration");
 
-  ret_val += ASSERT_MSG(partial_deriv[0] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv[0] == 999.9,
                         "Bad Jacobian (-1)");
   for( int i = 6; i < N_JAC_ELEM+1; ++i )
     ret_val += ASSERT_MSG(partial_deriv[i] == ZERO,
@@ -778,12 +778,12 @@ int test_aero_phase_mass(ModelData * model_data, N_Vector state) {
   for( int i = 12; i < N_JAC_ELEM+1; ++i )
     ret_val += ASSERT_MSG(partial_deriv_1[i] == ZERO,
                           "Bad Jacobian element");
-  ret_val += ASSERT_MSG(partial_deriv_1[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_1[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
 
   ret_val += ASSERT_MSG(fabs(phase_mass_2-mass_2) < 1.0e-10*mass_2,
                         "Bad aerosol phase mass");
-  ret_val += ASSERT_MSG(partial_deriv_2[0] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_2[0] == 999.9,
                         "Bad Jacobian (-1)");
   for( int i = 1; i < 6; ++i )
     ret_val += ASSERT_MSG(partial_deriv_2[i] == ZERO,
@@ -797,7 +797,7 @@ int test_aero_phase_mass(ModelData * model_data, N_Vector state) {
   for( int i = 17; i < N_JAC_ELEM+1; ++i )
     ret_val += ASSERT_MSG(partial_deriv_2[i] == ONE,
                           "Bad Jacobian element");
-  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
 
   return ret_val;
