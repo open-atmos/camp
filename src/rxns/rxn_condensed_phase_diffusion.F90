@@ -185,8 +185,6 @@ contains
 
 
     ! Allocate space for phases and species involved in reaction
-    !allocate(diffusion_phase_names(species%size()))
-    !allocate(diffusion_species_names(species%size()))
     allocate(diffusion_phase_names(2))
     allocate(diffusion_species_names(2))
     

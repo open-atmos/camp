@@ -287,7 +287,7 @@ void aero_rep_single_particle_get_effective_radius__m(
   }
   int i_phase = aero_phase_idx_temp - total_phases_previous_layers;
 
-  // The partial derivaties cover ever species in the particle. Only
+  // The partial derivaties cover every species in the particle. Only
   // phase's species contribute to the partial derivatives. All other 
   // species are set to zero.
   if (partial_deriv) {
@@ -319,6 +319,15 @@ void aero_rep_single_particle_get_effective_radius__m(
  * than one phase exists in a layer, a "fractional volume overlap" configuration 
  * is applied (see the single particle description in the Fortran script and 
  * CAMP Github Documentation for details).
+ * 
+ * Calculate the partial derivatives for each layer/phase combination.
+ * With A = f_first * f_second * 4 pi r^2, for a species X with
+ * dV/dX = v (already in *partial_deriv):
+ *   dA/dX = 4 pi r^2 (f_second df_first/dX + f_first df_second/dX)
+ *           + (2 f_first f_second / r) v   [only if X is inside the
+ *                                            interface radius]
+ * where df/dX = (V_layer - V_phase) v / V_layer^2 for X in the phase and
+ * -V_phase v / V_layer^2 for X in another phase of the same layer.
  * 
  * \param model_data Pointer to the model data, including the state array
  * \param aero_phase_idx_first Index of the first aerosol phase within the representation
@@ -427,16 +436,6 @@ void aero_rep_single_particle_get_interface_surface_area__m2(
   radius = pow(((interface_volume) * 3.0 / 4.0 / M_PI), 1.0 / 3.0);
   *surface_area = f_first * f_second * 4 * M_PI * pow(radius, 2.0);
 
-
-  /* Calculate the partial derivatives for each layer/phase combination.
-   * With A = f_first * f_second * 4 pi r^2, for a species X with
-   * dV/dX = v (already in *partial_deriv):
-   *   dA/dX = 4 pi r^2 (f_second df_first/dX + f_first df_second/dX)
-   *           + (2 f_first f_second / r) v   [only if X is inside the
-   *                                            interface radius]
-   * where df/dX = (V_layer - V_phase) v / V_layer^2 for X in the phase and
-   * -V_phase v / V_layer^2 for X in another phase of the same layer.
-   */
   if (!partial_deriv) return;
   double sphere_area = 4.0 * M_PI * pow(radius, 2.0);
   i_phase_count = 0;
