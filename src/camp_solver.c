@@ -17,6 +17,7 @@
 #include <camp/camp_solver.h>
 #include <camp/rxn_solver.h>
 #include <camp/sub_model_solver.h>
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,9 +28,19 @@
 
 // Default solver initial time step relative to total integration time
 #define DEFAULT_TIME_STEP 1.0
-// State advancement factor for Jacobian element evaluation
-#define JAC_CHECK_ADV_MAX 1.0E-00
-#define JAC_CHECK_ADV_MIN 1.0E-12
+// Jacobian check (check_Jac): range of finite-difference steps relative to
+// the state, relative tolerance, allowed multiple of the estimated
+// finite-difference error, relative error below which a finite difference
+// counts as resolved, size of an error relative to the largest term in its
+// row below which it is negligible, and number of failing elements printed
+// per check
+#define JAC_CHECK_STEP_MIN 1.0e-6
+#define JAC_CHECK_STEP_MAX 1.0e-1
+#define JAC_CHECK_REL_TOL 1.0e-4
+#define JAC_CHECK_NOISE_FACTOR 10.0
+#define JAC_CHECK_RESOLVED_TOL 1.0e-2
+#define JAC_CHECK_ROW_TOL 1.0e-8
+#define JAC_CHECK_MAX_PRINT 10
 // Set MAX_TIMESTEP_WARNINGS to a negative number to prevent output
 #define MAX_TIMESTEP_WARNINGS -1
 // Maximum number of steps in discreet addition guess helper
@@ -1115,35 +1126,289 @@ int Jac(realtype t, N_Vector y, N_Vector deriv, SUNMatrix J, void *solver_data,
   return (0);
 }
 
+/** \brief Central finite difference of f with respect to one state variable
+ *
+ * Sets \c diff to \f$(f(y + h e_j) - f(y - h e_j)) / (2h)\f$, dividing by the
+ * step that is actually represented in floating point.
+ *
+ * \param t Current time [s]
+ * \param y Current state array
+ * \param i_ind Index \f$j\f$ of the perturbed state variable
+ * \param h Step size
+ * \param y_pert Working array the size of \f$y\f$
+ * \param f_plus Set to \f$f(y + h e_j)\f$
+ * \param f_minus Set to \f$f(y - h e_j)\f$
+ * \param diff Set to the finite-difference column \f$\partial f / \partial
+ *             y_j\f$
+ * \param solver_data Solver data
+ * \return False if either derivative calculation fails
+ */
+static bool check_Jac_central_diff(realtype t, N_Vector y, int i_ind,
+                                   realtype h, N_Vector y_pert,
+                                   N_Vector f_plus, N_Vector f_minus,
+                                   N_Vector diff, void *solver_data) {
+  realtype x = NV_DATA_S(y)[i_ind];
+  realtype x_plus = x + h;
+  realtype x_minus = x - h;
+
+  N_VScale(ONE, y, y_pert);
+  NV_DATA_S(y_pert)[i_ind] = x_plus;
+  if (f(t, y_pert, f_plus, solver_data) != 0) return false;
+  NV_DATA_S(y_pert)[i_ind] = x_minus;
+  if (f(t, y_pert, f_minus, solver_data) != 0) return false;
+
+  realtype scale = ONE / (x_plus - x_minus);
+  N_VLinearSum(scale, f_plus, -scale, f_minus, diff);
+  return true;
+}
+
 /** \brief Check a Jacobian for accuracy
  *
- * This function compares Jacobian elements against differences in derivative
- * calculations for small changes to the state array:
+ * Each column \f$j\f$ of \f$J\f$ is compared with central finite differences
+ * of the time derivative:
  * \f[
- *   J_{ij}(x) = \frac{f_i(x+\sum_j e_j) - f_i(x)}{\epsilon}
+ *   D_{ij}(h) = \frac{f_i(y + h e_j) - f_i(y - h e_j)}{2h},
+ *   \qquad h = \delta \, y_j.
  * \f]
- * where \f$\epsilon_j = 10^{-8} \left|x_j\right|\f$
+ * The difference between \f$D_{ij}(h)\f$ and \f$D_{ij}(2h)\f$, plus a
+ * round-off floor, estimates the error \f$\sigma_{ij}\f$ in the
+ * finite-difference value. Element \f$(i,j)\f$ agrees at step \f$\delta\f$
+ * when
+ * \f[
+ *   \left|J_{ij} - D_{ij}(h)\right| \le
+ *   \max\left(r \left|D_{ij}(h)\right|, \; s \, \sigma_{ij}\right)
+ * \f]
+ * with \f$r\f$ = JAC_CHECK_REL_TOL and \f$s\f$ = JAC_CHECK_NOISE_FACTOR.
+ * The tolerance is at least \f$\rho \max_k |J_{ik} y_k| / y_j\f$ (or with
+ * \f$|f_i|\f$ in place of the maximum, if larger), with \f$\rho\f$ =
+ * JAC_CHECK_ROW_TOL, so errors with a negligible effect on \f$f_i\f$ pass.
+ *
+ * \f$\delta\f$ starts at JAC_CHECK_STEP_MIN. An element that disagrees with
+ * a resolved finite difference (\f$D_{ij} \ne 0\f$ and \f$\sigma_{ij} \le\f$
+ * JAC_CHECK_RESOLVED_TOL \f$|D_{ij}|\f$) fails. Otherwise \f$\delta\f$ grows
+ * by factors of 10, up to JAC_CHECK_STEP_MAX. Larger steps are needed when
+ * \f$f_i\f$ is a small difference of large production and loss rates, so a
+ * small step changes it by less than its round-off. An element that is still
+ * unresolved at the largest step also fails, and is reported as unresolved.
+ *
+ * Every row is checked, so a non-zero derivative that is missing from the
+ * sparsity pattern of \f$J\f$ (where \f$J_{ij} = 0\f$) also fails. Columns
+ * with \f$y_j <\f$ SMALL are skipped.
+ *
+ * The derivatives are calculated without the Jacobian-based estimate
+ * (\c use_deriv_est = 0), as in Jac(), so the finite differences do not
+ * depend on \f$J\f$.
  *
  * \param t Current time [s]
  * \param y Current state array
  * \param J Jacobian matrix to evaluate
- * \param deriv Current derivative \f$f(y)\f$
- * \param tmp Working array the size of \f$y\f$
- * \param tmp1 Working array the size of \f$y\f$
+ * \param deriv Set to the current derivative \f$f(y)\f$
+ * \param tmp Unused
+ * \param tmp1 Unused
  * \param solver_data Solver data
  * \return True if Jacobian values are accurate, false otherwise
  */
 bool check_Jac(realtype t, N_Vector y, SUNMatrix J, N_Vector deriv,
                N_Vector tmp, N_Vector tmp1, void *solver_data) {
+  SolverData *sd = (SolverData *)solver_data;
+  ModelData *md = &(sd->model_data);
   realtype *d_state = NV_DATA_S(y);
   realtype *d_deriv = NV_DATA_S(deriv);
+  int n_dep = NV_LENGTH_S(y);
   bool retval = true;
+
+  // Use the exact derivative, not the estimate built from J
+  int use_deriv_est = sd->use_deriv_est;
+  sd->use_deriv_est = 0;
+#ifdef CAMP_DEBUG
+  double max_loss_precision = sd->max_loss_precision;
+#endif
 
   // Calculate the the derivative for the current state y
   if (f(t, y, deriv, solver_data) != 0) {
     printf("\n Derivative calculation failed.\n");
+    sd->use_deriv_est = use_deriv_est;
     return false;
   }
+
+  N_Vector y_pert = N_VClone(y);
+  N_Vector f_plus = N_VClone(y);
+  N_Vector f_minus = N_VClone(y);
+  N_Vector d_h = N_VClone(y);
+  N_Vector d_2h = N_VClone(y);
+  realtype *a_f_plus = NV_DATA_S(f_plus);
+  realtype *a_f_minus = NV_DATA_S(f_minus);
+  realtype *a_d_h = NV_DATA_S(d_h);
+  realtype *a_d_2h = NV_DATA_S(d_2h);
+
+  // One column of J unpacked to dense form, a flag for the rows in its
+  // sparsity pattern, the state id of each solver variable (for output), the
+  // largest term |J_ik y_k| or |f_i| in each row, and per-row results: status
+  // and the closest (or deciding) attempt
+  enum { JAC_CHECK_OPEN, JAC_CHECK_AGREES, JAC_CHECK_FAILS };
+  realtype *J_col = (realtype *)calloc(n_dep, sizeof(realtype));
+  bool *in_pattern = (bool *)calloc(n_dep, sizeof(bool));
+  int *state_id = (int *)calloc(n_dep, sizeof(int));
+  realtype *row_scale = (realtype *)calloc(n_dep, sizeof(realtype));
+  int *status = (int *)calloc(n_dep, sizeof(int));
+  realtype *best_ratio = (realtype *)calloc(n_dep, sizeof(realtype));
+  realtype *best_fd = (realtype *)calloc(n_dep, sizeof(realtype));
+  realtype *best_tol = (realtype *)calloc(n_dep, sizeof(realtype));
+  realtype *best_step = (realtype *)calloc(n_dep, sizeof(realtype));
+  for (int i_cell = 0, i_dep = 0; i_cell < md->n_cells; ++i_cell)
+    for (int i_spec = 0; i_spec < md->n_per_cell_state_var; ++i_spec)
+      if (md->var_type[i_spec] == CHEM_SPEC_VARIABLE && i_dep < n_dep)
+        state_id[i_dep++] = i_cell * md->n_per_cell_state_var + i_spec;
+  for (int i_dep = 0; i_dep < n_dep; ++i_dep)
+    row_scale[i_dep] = fabs(d_deriv[i_dep]);
+  for (int i_ind = 0; i_ind < n_dep; ++i_ind)
+    for (int i_elem = SM_INDEXPTRS_S(J)[i_ind];
+         i_elem < SM_INDEXPTRS_S(J)[i_ind + 1]; ++i_elem) {
+      int i_dep = SM_INDEXVALS_S(J)[i_elem];
+      row_scale[i_dep] = fmax(row_scale[i_dep],
+                              fabs(SM_DATA_S(J)[i_elem] * d_state[i_ind]));
+    }
+
+  int n_fail = 0, n_missing = 0, n_unresolved = 0, n_col_checked = 0,
+      n_col_skipped = 0;
+  realtype worst_rel_err = ZERO;
+
+  for (int i_ind = 0; i_ind < n_dep; ++i_ind) {
+    // Skip small concentrations
+    if (d_state[i_ind] < SMALL) {
+      ++n_col_skipped;
+      continue;
+    }
+
+    // Unpack column i_ind of J
+    for (int i_dep = 0; i_dep < n_dep; ++i_dep) {
+      J_col[i_dep] = ZERO;
+      in_pattern[i_dep] = false;
+      status[i_dep] = JAC_CHECK_OPEN;
+      best_ratio[i_dep] = INFINITY;
+    }
+    for (int i_elem = SM_INDEXPTRS_S(J)[i_ind];
+         i_elem < SM_INDEXPTRS_S(J)[i_ind + 1]; ++i_elem) {
+      J_col[SM_INDEXVALS_S(J)[i_elem]] += SM_DATA_S(J)[i_elem];
+      in_pattern[SM_INDEXVALS_S(J)[i_elem]] = true;
+    }
+
+    // Try increasing steps until every row is decided or the steps run out
+    int n_open = n_dep;
+    bool diff_failed = false;
+    for (realtype step = JAC_CHECK_STEP_MIN;
+         step <= JAC_CHECK_STEP_MAX * (1.0 + 1.0e-6) && n_open > 0;
+         step *= 10.0) {
+      // Differences at 2h, then at h, so f_plus and f_minus end at h values
+      realtype h = step * d_state[i_ind];
+      if (!check_Jac_central_diff(t, y, i_ind, 2.0 * h, y_pert, f_plus,
+                                  f_minus, d_2h, solver_data) ||
+          !check_Jac_central_diff(t, y, i_ind, h, y_pert, f_plus, f_minus,
+                                  d_h, solver_data)) {
+        diff_failed = true;
+        break;
+      }
+
+      // Compare every open row, including rows outside the sparsity pattern
+      for (int i_dep = 0; i_dep < n_dep; ++i_dep) {
+        if (status[i_dep] != JAC_CHECK_OPEN) continue;
+        realtype fd = a_d_h[i_dep];
+        realtype fd_err =
+            fabs(fd - a_d_2h[i_dep]) +
+            DBL_EPSILON * (fabs(a_f_plus[i_dep]) + fabs(a_f_minus[i_dep])) / h;
+        // Errors whose effect on f_i is below JAC_CHECK_ROW_TOL of the largest
+        // term in row i are negligible
+        realtype tol = fmax(fmax(JAC_CHECK_REL_TOL * fabs(fd),
+                                 JAC_CHECK_NOISE_FACTOR * fd_err),
+                            JAC_CHECK_ROW_TOL * row_scale[i_dep] /
+                                d_state[i_ind]);
+        realtype diff = fabs(J_col[i_dep] - fd);
+        if (diff <= tol) {
+          status[i_dep] = JAC_CHECK_AGREES;
+          --n_open;
+          continue;
+        }
+        // A disagreement with a well-resolved finite difference is final;
+        // otherwise try a larger step
+        bool resolved =
+            fd != ZERO && fd_err <= JAC_CHECK_RESOLVED_TOL * fabs(fd);
+        realtype ratio = tol > ZERO ? diff / tol : INFINITY;
+        if (resolved || ratio < best_ratio[i_dep] ||
+            best_ratio[i_dep] == INFINITY) {
+          best_ratio[i_dep] = ratio;
+          best_fd[i_dep] = fd;
+          best_tol[i_dep] = tol;
+          best_step[i_dep] = step;
+        }
+        if (resolved) {
+          status[i_dep] = JAC_CHECK_FAILS;
+          --n_open;
+        }
+      }
+    }
+    if (diff_failed) {
+      printf("\n check_Jac: derivative calculation failed for perturbed y[%d]",
+             i_ind);
+      retval = false;
+      continue;
+    }
+    ++n_col_checked;
+
+    // Report rows that failed, or stayed unresolved at every step
+    for (int i_dep = 0; i_dep < n_dep; ++i_dep) {
+      if (status[i_dep] == JAC_CHECK_AGREES) continue;
+      bool unresolved = status[i_dep] == JAC_CHECK_OPEN;
+      ++n_fail;
+      if (!in_pattern[i_dep]) ++n_missing;
+      if (unresolved) ++n_unresolved;
+      realtype fd = best_fd[i_dep];
+      realtype diff = fabs(J_col[i_dep] - fd);
+      realtype rel_err = fd != ZERO ? diff / fabs(fd) : INFINITY;
+      if (rel_err > worst_rel_err) worst_rel_err = rel_err;
+      if (n_fail <= JAC_CHECK_MAX_PRINT)
+        printf(
+            "\n check_Jac: df[%d]/dy[%d] (state ids %d, %d)%s%s: Jacobian %le,"
+            " finite difference %le, relative error %le, tolerance %le"
+            " at relative step %le, f %le, y %le",
+            i_dep, i_ind, state_id[i_dep], state_id[i_ind],
+            in_pattern[i_dep] ? "" : " NOT IN SPARSITY PATTERN",
+            unresolved ? " UNRESOLVED AT EVERY STEP" : "", J_col[i_dep], fd,
+            rel_err, best_tol[i_dep], best_step[i_dep], d_deriv[i_dep],
+            d_state[i_ind]);
+    }
+  }
+
+  if (n_fail > 0) {
+    printf(
+        "\n check_Jac at t = %le: %d failing elements (%d not in the sparsity"
+        " pattern, %d unresolved at every step) in %d columns checked (%d"
+        " skipped, y < SMALL); worst relative error %le\n",
+        t, n_fail, n_missing, n_unresolved, n_col_checked, n_col_skipped,
+        worst_rel_err);
+    retval = false;
+  }
+
+  // Return the model state to y and restore the solver flags
+  f(t, y, f_plus, solver_data);
+  sd->use_deriv_est = use_deriv_est;
+#ifdef CAMP_DEBUG
+  sd->max_loss_precision = max_loss_precision;
+#endif
+
+  free(J_col);
+  free(in_pattern);
+  free(state_id);
+  free(row_scale);
+  free(status);
+  free(best_ratio);
+  free(best_fd);
+  free(best_tol);
+  free(best_step);
+  N_VDestroy(y_pert);
+  N_VDestroy(f_plus);
+  N_VDestroy(f_minus);
+  N_VDestroy(d_h);
+  N_VDestroy(d_2h);
 
   return retval;
 }
