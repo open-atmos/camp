@@ -99,6 +99,7 @@ module camp_camp_core
   use camp_env_state
   use camp_mechanism_data
   use camp_mpi
+  use camp_property
   use camp_camp_solver_data
   use camp_camp_state
   use camp_rxn_data
@@ -667,6 +668,10 @@ contains
 
     ! Species name for looking up properties
     character(len=:), allocatable :: spec_name
+    ! Aerosol-representation species held constant during solving
+    type(property_t), pointer :: const_specs
+    character(len=:), allocatable :: const_name, unique_suffix
+    integer(kind=i_kind) :: i_const, n_const_match
     ! Gas-phase species names
     type(string_t), allocatable :: gas_spec_names(:)
     ! Aerosol species
@@ -751,6 +756,44 @@ contains
                 this%chem_spec_data%get_type(spec_name, &
                 this%var_type(i_state_var)))
       end do
+
+      ! Optionally hold individual layer/phase/species combinations constant
+      ! (e.g., an outer sorption layer kept at a fixed concentration). Each
+      ! entry of the aerosol representation's "constant species" array is
+      ! matched against the end of every unique name, so for the
+      ! single-particle representation "five_layer.my_phase.my_spec" fixes
+      ! that species in that layer of every computational particle.
+      if (associated(this%aero_rep(i_aero_rep)%val%property_set)) then
+        if (this%aero_rep(i_aero_rep)%val%property_set%get_property_t( &
+                "constant species", const_specs)) then
+          call const_specs%iter_reset()
+          do i_const = 1, const_specs%size()
+            call assert_msg(394817262, &
+                    const_specs%get_string(val = const_name), &
+                    "'constant species' entries must be strings in "// &
+                    "aerosol representation '"// &
+                    this%aero_rep(i_aero_rep)%val%rep_name//"'")
+            n_const_match = 0
+            do i_spec = 1, size(unique_names)
+              if (len(unique_names(i_spec)%string) .le. len(const_name)) &
+                cycle
+              unique_suffix = unique_names(i_spec)%string( &
+                      len(unique_names(i_spec)%string) - len(const_name) : )
+              if (unique_suffix .eq. "."//const_name) then
+                this%var_type(i_state_var - size(unique_names) + i_spec) = &
+                        CHEM_SPEC_CONSTANT
+                n_const_match = n_const_match + 1
+              end if
+            end do
+            call assert_msg(394817263, n_const_match .gt. 0, &
+                    "No species matching constant species '"//const_name// &
+                    "' in aerosol representation '"// &
+                    this%aero_rep(i_aero_rep)%val%rep_name//"'")
+            call const_specs%iter_next()
+          end do
+        end if
+      end if
+
       deallocate(unique_names)
     end do
 

@@ -34,6 +34,15 @@
 !!   f_second = volume_phase_second / volume_total_layer_second
 !!
 !!
+!! An optional \b "constant species" array can name layer/phase/species
+!! combinations, as "layer.phase.species", that are held constant by the
+!! solver (e.g., an outer sorption layer kept at a fixed concentration):
+!! \code{.json}
+!!    "constant species" : [ "outer_layer.my_phase.my_spec" ]
+!! \endcode
+!! The value on the state array for these species is used as-is and is not
+!! changed by the solver.
+!!
 !! The number concentration for each particle must be
 !! set from an external model using
 !! \c camp_aero_rep_single_particle::aero_rep_update_data_single_particle_number_t
