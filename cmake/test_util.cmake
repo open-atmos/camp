@@ -50,7 +50,7 @@ function(add_camp_test test_name test_binary test_args working_dir result_string
     add_test(NAME memcheck_${test_name}
       COMMAND mpirun -v -np 2 ${memcheck} ${CMAKE_BINARY_DIR}/${test_binary} ${test_args}
              WORKING_DIRECTORY ${working_dir})
-                 
+          
     # add dependency between memcheck and previous test
     # https://stackoverflow.com/a/66931930/5217293
     set_tests_properties(${test_name} PROPERTIES FIXTURES_SETUP f_${test_name})
