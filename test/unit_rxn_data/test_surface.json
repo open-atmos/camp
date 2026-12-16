@@ -9,7 +9,7 @@
       "type" : "CHEM_SPEC",
       "diffusion coeff [m2 s-1]" : 0.95E-05,
       "molecular weight [kg mol-1]" : 0.04607,
-      "absolute tolerance" : 1.0e-20
+      "absolute integration tolerance" : 1.0e-20
     },
     {
       "name" : "bar",
@@ -25,7 +25,7 @@
       "phase" : "AEROSOL",
       "molecular weight [kg mol-1]" : 0.5,
       "density [kg m-3]" : 1000.0,
-      "absolute tolerance" : 1.0e-20
+      "absolute integration tolerance" : 1.0e-20
     },
     {
       "name" : "more aerosol stuff",
@@ -33,7 +33,7 @@
       "phase" : "AEROSOL",
       "molecular weight [kg mol-1]" : 0.2,
       "density [kg m-3]" : 1000.0,
-      "absolute tolerance" : 1.0e-20
+      "absolute integration tolerance" : 1.0e-20
     },
     {
       "name" : "surface reacting phase",

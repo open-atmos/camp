@@ -7,17 +7,17 @@
     {
       "name": "A",
       "type": "CHEM_SPEC",
-      "absolute tolerance": 1.0e-30
+      "absolute integration tolerance": 1.0e-14
     },
     {
       "name": "B",
       "type": "CHEM_SPEC",
-      "absolute tolerance": 1.0e-30
+      "absolute integration tolerance": 1.0e-14
     },
     {
       "name": "C",
       "type": "CHEM_SPEC",
-      "absolute tolerance": 1.0e-30
+      "absolute integration tolerance": 1.0e-14
     },
     {
       "name": "photolysis",

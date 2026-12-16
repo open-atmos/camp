@@ -186,7 +186,7 @@ int test_effective_layer_radius(ModelData * model_data, N_Vector state) {
                         1.0e-10 * partial_deriv_2[18], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_2[19] - d_eff_layer_rad_dx / DENSITY_salt) <
                         1.0e-10 * partial_deriv_2[19], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
 
   return ret_val;
@@ -306,7 +306,7 @@ int test_effective_radius(ModelData * model_data, N_Vector state) {
                         1.0e-10 * partial_deriv_2[18], "Bad Jacobian element");
   ret_val += ASSERT_MSG(fabs(partial_deriv_2[19] - d_eff_rad_dx / DENSITY_salt) <
                         1.0e-10 * partial_deriv_2[19], "Bad Jacobian element");
-  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] = 999.9,
+  ret_val += ASSERT_MSG(partial_deriv_2[N_JAC_ELEM+1] == 999.9,
                         "Bad Jacobian (end+1)");
 
   return ret_val;

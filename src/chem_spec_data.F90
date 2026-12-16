@@ -60,7 +60,7 @@ module camp_chem_spec_data
   !> Reallocation increment
   integer(kind=i_kind), parameter :: REALLOC_INC = 50
   !> Default absolute integration tolerance
-  real(kind=dp), parameter :: DEFAULT_ABS_TOL = 1.0e-14
+  real(kind=dp), parameter :: DEFAULT_ABS_TOL = 1.0d-14
 
   !> Chemical species data
   !!
@@ -198,6 +198,10 @@ contains
   !! the \b phase is not specified, it is assumed to be \b GAS. The \b type
   !! can be \b VARIABLE, \b CONSTANT or \b PSSA. When a \b type is not
   !! specified, it is assumed to be \b VARIABLE.
+  !!
+  !! The optional key-value pair \b absolute \b integration \b tolerance sets
+  !! the absolute tolerance the solver uses for this species. When it is not
+  !! specified, a default of 1.0e-14 is used.
   !!
   !! All remaining data are optional and may include any valid \c json value,
   !! including nested objects. Multilple entries with the same species name
