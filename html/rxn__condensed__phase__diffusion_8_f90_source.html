@@ -116,11 +116,11 @@ $(function() {
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="keywordtype">private</span></div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="preprocessor">#define NUM_ADJACENT_PAIRS_ this%condensed_data_int(1)</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor"></span> </div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="preprocessor">#define NUM_INT_PROP_ 1</span></div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="preprocessor"></span><span class="preprocessor">#define NUM_REAL_PROP_ 0</span></div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="preprocessor"></span><span class="preprocessor">#define NUM_ENV_PARAM_ 0</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="preprocessor"></span><span class="preprocessor">#define BLOCK_SIZE_ 1000</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor"></span><span class="preprocessor">#define MAX_JAC_ELEM_ this%condensed_data_int(2)</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="preprocessor"></span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="preprocessor">#define NUM_INT_PROP_ 2</span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="preprocessor"></span><span class="preprocessor">#define NUM_REAL_PROP_ 0</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="preprocessor"></span><span class="preprocessor">#define NUM_ENV_PARAM_ 0</span></div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor"></span> </div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#define DIFF_COEFF_INNER_(x) this%condensed_data_real(NUM_REAL_PROP_ + (x)) </span></div>
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor"></span><span class="preprocessor">#define DIFF_COEFF_OUTER_(x) this%condensed_data_real(NUM_REAL_PROP_ + NUM_ADJACENT_PAIRS_ + (x))</span></div>
@@ -128,340 +128,348 @@ $(function() {
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="comment">! length NUM_ADJACENT_PAIRS_</span></div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="preprocessor">#define PHASE_ID_INNER_(x) this%condensed_data_int(NUM_INT_PROP_ + (x))</span></div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="preprocessor"></span><span class="preprocessor">#define PHASE_ID_OUTER_(x) this%condensed_data_int(NUM_INT_PROP_ + NUM_ADJACENT_PAIRS_ + (x))</span></div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="preprocessor"></span><span class="preprocessor">#define AERO_SPEC_INNER_(x) this%condensed_data_int(NUM_INT_PROP_ + 2*NUM_ADJACENT_PAIRS_ + (x))</span></div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor"></span><span class="preprocessor">#define AERO_SPEC_OUTER_(x) this%condensed_data_int(NUM_INT_PROP_ + 3*NUM_ADJACENT_PAIRS_ + (x))</span></div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="preprocessor"></span><span class="preprocessor">#define AERO_REP_ID_(x) this%condensed_data_int(NUM_INT_PROP_ + 4*NUM_ADJACENT_PAIRS_ + (x))</span></div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="preprocessor"></span><span class="preprocessor">#define DERIV_ID_INNER_(x) this%condensed_data_int(NUM_INT_PROP_ + 5*NUM_ADJACENT_PAIRS_ + (x))</span></div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="preprocessor"></span><span class="preprocessor">#define DERIV_ID_OUTER_(x) this%condensed_data_int(NUM_INT_PROP_ + 6*NUM_ADJACENT_PAIRS_ + (x))</span></div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="preprocessor"></span><span class="comment">!#define JAC_ID_(x) this%condensed_data_int(4*BLOCK_SIZE_ + x)</span></div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="comment">!#define PHASE_INT_LOC_(x) this%condensed_data_int(5*BLOCK_SIZE_ + x) </span></div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="comment">!#define PHASE_REAL_LOC_(x) this%condensed_data_int(6*BLOCK_SIZE_ + x)</span></div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="comment">!#define NUM_AERO_PHASE_JAC_ELEM_INNER_(x) this%condensed_data_int(10*BLOCK_SIZE_ + x)</span></div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="comment">!#define NUM_AERO_PHASE_JAC_ELEM_OUTER_(x) this%condensed_data_int(11*BLOCK_SIZE_ + x)</span></div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="comment">!#define PHASE_JAC_ID_(x) this%condensed_data_int(12*BLOCK_SIZE_ + x)</span></div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="comment">!#define NUM_CONC_JAC_ELEM_(x) this%condensed_data_int(13*BLOCK_SIZE_ + x)</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="comment">!#define MASS_JAC_ELEM_(x) this%condensed_data_int(14*BLOCK_SIZE_ + x)</span></div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span> </div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  <span class="keywordtype">public</span> :: <a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="comment"></span> </div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="comment">  !&gt; Generic test reaction data type</span></div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno"><a class="line" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">   91</a></span>  <span class="keyword">type</span>, <span class="keyword">extends</span>(<a class="code hl_struct" href="structcamp__rxn__data_1_1rxn__data__t.html">rxn_data_t</a>) :: <a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>  <span class="keyword">contains</span><span class="comment"></span></div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="comment">    !&gt; Reaction initialization</span></div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno"><a class="line" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html#ae3ca53b132d283ea76a6c3b4e52c7708">   94</a></span>    <span class="keywordtype">procedure</span> :: <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1initialize.html">initialize</a><span class="comment"></span></div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="comment">    !&gt; Finalize the reaction</span></div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno"><a class="line" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html#a94addb950955400d15f2cccd23c80538">   96</a></span>    final :: <a class="code hl_function" href="namespacecamp__aero__phase__data.html#a8eebec681f9d24bd7741bb357f7c4e43">finalize</a>, <a class="code hl_function" href="namespacecamp__aero__phase__data.html#a0e828293ef8b5cc169dfe653abed14e8">finalize_array</a></div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>  <span class="keyword">end type </span><a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="comment"></span> </div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="comment">  !&gt; Constructor for rxn_condensed_phase_diffusion_t</span></div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  <span class="keyword">interface</span> <a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="keywordtype">procedure</span> :: <a class="code hl_function" href="namespacecamp__aero__phase__data.html#a750a31ddcd49989a85e6c30a8bc424e4">constructor</a></div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  <span class="keyword">end interface </span><a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="keyword">contains</span></div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span> </div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span><span class="comment"></span> </div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="comment">  !&gt; Constructor for condensed phase diffusion reaction</span></div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno"><a class="line" href="namespacecamp__rxn__condensed__phase__diffusion.html#a645f47568858bfe6a523c0b24e231ea6">  109</a></span>  <span class="keyword">function </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a750a31ddcd49989a85e6c30a8bc424e4">constructor</a>() <span class="keyword">result</span>(new_obj)</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="preprocessor"></span><span class="preprocessor">#define NUM_JAC_ELEM_INNER_(x) this%condensed_data_int(NUM_INT_PROP_ + 2*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor"></span><span class="preprocessor">#define NUM_JAC_ELEM_OUTER_(x) this%condensed_data_int(NUM_INT_PROP_ + 3*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="preprocessor"></span><span class="comment">! Cumulative sum of the number of Jacobian elements for each pair, used to index into the condensed_data_real array</span></div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="preprocessor">#define NUM_JAC_ELEM_TOTAL_(x) this%condensed_data_int(NUM_INT_PROP_ + 4*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="preprocessor"></span><span class="preprocessor">#define AERO_SPEC_INNER_(x) this%condensed_data_int(NUM_INT_PROP_ + 5*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="preprocessor"></span><span class="preprocessor">#define AERO_SPEC_OUTER_(x) this%condensed_data_int(NUM_INT_PROP_ + 6*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="preprocessor"></span><span class="preprocessor">#define AERO_REP_ID_(x) this%condensed_data_int(NUM_INT_PROP_ + 7*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="preprocessor"></span> </div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">#define DERIV_ID_INNER_(x) this%condensed_data_int(NUM_INT_PROP_ + 8*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor"></span><span class="preprocessor">#define DERIV_ID_OUTER_(x) this%condensed_data_int(NUM_INT_PROP_ + 9*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor"></span><span class="comment">! Direct Jacobian slots for the 2x2 inner/outer block for each pair</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">#define JAC_ID_INNER_INNER_(x) this%condensed_data_int(NUM_INT_PROP_ + 10*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="preprocessor"></span><span class="preprocessor">#define JAC_ID_INNER_OUTER_(x) this%condensed_data_int(NUM_INT_PROP_ + 11*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="preprocessor"></span><span class="preprocessor">#define JAC_ID_OUTER_OUTER_(x) this%condensed_data_int(NUM_INT_PROP_ + 12*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="preprocessor"></span><span class="preprocessor">#define JAC_ID_OUTER_INNER_(x) this%condensed_data_int(NUM_INT_PROP_ + 13*NUM_ADJACENT_PAIRS_ + (x))</span></div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor"></span> </div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">#define PHASE_JAC_ID_INNER_(x,e) this%condensed_data_int(NUM_INT_PROP_ + 14*NUM_ADJACENT_PAIRS_ + NUM_JAC_ELEM_TOTAL_(x) + (e))</span></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="preprocessor"></span><span class="preprocessor">#define PHASE_JAC_ID_OUTER_(x,e) this%condensed_data_int(NUM_INT_PROP_ + 14*NUM_ADJACENT_PAIRS_ + NUM_JAC_ELEM_TOTAL_(x) + NUM_JAC_ELEM_INNER_(x) + (e))</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor"></span> </div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="preprocessor">#define LAYER_THICKNESS_JAC_ELEM_INNER_(e) this%condensed_data_real(NUM_REAL_PROP_ + 2*NUM_ADJACENT_PAIRS_ + (e))</span></div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="preprocessor"></span><span class="preprocessor">#define LAYER_THICKNESS_JAC_ELEM_OUTER_(e) this%condensed_data_real(NUM_REAL_PROP_ + 2*NUM_ADJACENT_PAIRS_ + 5*MAX_JAC_ELEM_ + (e))</span></div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="preprocessor"></span><span class="preprocessor">#define PHASE_VOLUME_JAC_ELEM_INNER_(e) this%condensed_data_real(NUM_REAL_PROP_ + 2*NUM_ADJACENT_PAIRS_ + 10*MAX_JAC_ELEM_ + (e))</span></div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="preprocessor"></span><span class="preprocessor">#define PHASE_VOLUME_JAC_ELEM_OUTER_(e) this%condensed_data_real(NUM_REAL_PROP_ + 2*NUM_ADJACENT_PAIRS_ + 15*MAX_JAC_ELEM_ + (e))</span></div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="preprocessor"></span><span class="preprocessor">#define INTERFACE_SURFACE_AREA_JAC_ELEM_(e) this%condensed_data_real(NUM_REAL_PROP_ + 2*NUM_ADJACENT_PAIRS_ + 20*MAX_JAC_ELEM_ + (e))</span></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="preprocessor"></span> </div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  <span class="keywordtype">public</span> :: <a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="comment"></span> </div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment">  !&gt; Generic test reaction data type</span></div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">  103</a></span>  <span class="keyword">type</span>, <span class="keyword">extends</span>(<a class="code hl_struct" href="structcamp__rxn__data_1_1rxn__data__t.html">rxn_data_t</a>) :: <a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <span class="keyword">contains</span><span class="comment"></span></div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="comment">    !&gt; Reaction initialization</span></div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html#ae3ca53b132d283ea76a6c3b4e52c7708">  106</a></span>    <span class="keywordtype">procedure</span> :: <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1initialize.html">initialize</a><span class="comment"></span></div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span><span class="comment">    !&gt; Finalize the reaction</span></div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno"><a class="line" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html#a94addb950955400d15f2cccd23c80538">  108</a></span>    final :: <a class="code hl_function" href="namespacecamp__aero__phase__data.html#a8eebec681f9d24bd7741bb357f7c4e43">finalize</a>, <a class="code hl_function" href="namespacecamp__aero__phase__data.html#a0e828293ef8b5cc169dfe653abed14e8">finalize_array</a></div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  <span class="keyword">end type </span><a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="comment"></span> </div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="comment">    !&gt; A new reaction instance</span></div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a>), <span class="keywordtype">pointer</span> :: new_obj</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <span class="keyword">allocate</span>(new_obj)</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    new_obj%rxn_phase = <a class="code hl_variable" href="namespacecamp__rxn__data.html#a5af1c18da3738674ca3911fe3acf3102">aero_rxn</a></div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span> </div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>  <span class="keyword">end function </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a750a31ddcd49989a85e6c30a8bc424e4">constructor</a></div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span><span class="comment"></span> </div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span><span class="comment">  !&gt; Initialize the reaction data, validating component data and loading</span></div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="comment">  !! any required information into the condensed data arrays for use during</span></div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span><span class="comment">  !! solving</span></div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno"><a class="line" href="namespacecamp__rxn__condensed__phase__diffusion.html#a4db01d30afe2769fa12155b6b596ae13">  124</a></span>  <span class="keyword">subroutine </span><a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1initialize.html">initialize</a>(this, chem_spec_data, aero_phase, aero_rep, n_cells)</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span><span class="comment"></span> </div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span><span class="comment">    !&gt; Reaction data</span></div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keywordtype">class</span>(<a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a>), <span class="keywordtype">intent(inout)</span> :: this<span class="comment"></span></div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span><span class="comment">    !&gt; Chemical species data</span></div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__chem__spec__data_1_1chem__spec__data__t.html">chem_spec_data_t</a>), <span class="keywordtype">intent(in)</span> :: chem_spec_data<span class="comment"></span></div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span><span class="comment">    !&gt; Aerosol phase data</span></div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keywordtype">type</span>(<a class="code hl_struct" href="structcamp__aero__phase__data_1_1aero__phase__data__ptr.html">aero_phase_data_ptr</a>), <span class="keywordtype">intent(in)</span> :: aero_phase(:)<span class="comment"></span></div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span><span class="comment">    !&gt; Aerosol representations</span></div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    <span class="keywordtype">type</span>(<a class="code hl_struct" href="structcamp__aero__rep__data_1_1aero__rep__data__ptr.html">aero_rep_data_ptr</a>), <span class="keywordtype">pointer</span>, <span class="keywordtype">intent(in)</span> :: aero_rep(:)<span class="comment"></span></div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span><span class="comment">    !&gt; Number of grid cells to solve simultaneously</span></div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    <span class="keywordtype">integer(kind=i_kind)</span>, <span class="keywordtype">intent(in)</span> :: n_cells</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__aero__phase__data_1_1aero__phase__data__t.html">aero_phase_data_t</a>), <span class="keywordtype">pointer</span> :: aero_phase_data</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span> </div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__util_1_1string__t.html">string_t</a>), <span class="keywordtype">allocatable</span> :: diffusion_phase_names(:)</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__util_1_1string__t.html">string_t</a>), <span class="keywordtype">allocatable</span> :: diffusion_species_names(:)</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__util_1_1string__t.html">string_t</a>), <span class="keywordtype">allocatable</span> :: diffusion_species_names_inner(:), diffusion_species_names_outer(:)</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__util_1_1string__t.html">string_t</a>), <span class="keywordtype">allocatable</span> :: diffusion_phase_names_inner(:), diffusion_phase_names_outer(:)</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__property_1_1property__t.html">property_t</a>), <span class="keywordtype">pointer</span> :: species, spec_props, spec_property_set, aero_phase_property_set</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    <span class="keywordtype">character(len=:)</span>, <span class="keywordtype">allocatable</span> :: key_name, error_msg</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    <span class="keywordtype">character(len=:)</span>, <span class="keywordtype">allocatable</span> :: phase_name, species_name</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    <span class="keywordtype">character(len=:)</span>, <span class="keywordtype">allocatable</span> :: inner_phase_name, outer_phase_name</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: num_adjacent_pairs</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: i_aero_rep, i_aero_id, i, i_adj_rep_id</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: i_phase, i_species, i_adj_pairs</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="keywordtype">logical</span> :: found_inner_coeff, found_outer_coeff</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordtype">integer(kind=i_kind)</span>, <span class="keywordtype">allocatable</span> :: adj_phase_size(:)</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keywordtype">type</span>(<a class="code hl_struct" href="structcamp__aero__rep__data_1_1index__pair__t.html">index_pair_t</a>), <span class="keywordtype">allocatable</span> :: adjacent_phases(:)</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keywordtype">integer(kind=i_kind)</span>, <span class="keywordtype">allocatable</span> :: phase_ids(:)</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span><span class="keywordtype">    real</span>(kind=<a class="code hl_variable" href="namespacecamp__constants.html#a0119047cbd11c89a02f10be5c5edf7ab">dp</a>) :: temp_real</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span> </div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="comment">! Get the property set</span></div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keywordflow">if</span> (.not. <span class="keyword">associated</span>(this%property_set)) <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#a970b40b46d26e937fb3cdc0b9217b86c">die_msg</a>(300992470, &amp;</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>            <span class="stringliteral">&quot;Missing property set needed to initialize reaction&quot;</span>)</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span> </div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="comment">! Get the species involved in diffusion</span></div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    key_name = <span class="stringliteral">&quot;species&quot;</span></div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(712818751, &amp;</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>                    this%property_set%get_property_t(key_name, species), &amp;</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>                    <span class="stringliteral">&quot;Missing species for condensed phase diffusion &quot;</span>// &amp;</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>                    <span class="stringliteral">&quot;reaction&quot;</span>)</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>                    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(340551815, species%size() .gt. 0, &amp;</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>                    <span class="stringliteral">&quot;No species specified for the condensed phase &quot;</span>// &amp;</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>                    <span class="stringliteral">&quot;diffusion reaction.&quot;</span>)</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>                    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(023007260, species%size() .lt. 3, &amp;</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>                    <span class="stringliteral">&quot;Too many species specified for condensed phase &quot;</span>// &amp;</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>                    <span class="stringliteral">&quot;diffusion reaction (two species maximum).&quot;</span>)</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="comment">  !&gt; Constructor for rxn_condensed_phase_diffusion_t</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>  <span class="keyword">interface</span> <a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="keywordtype">procedure</span> :: <a class="code hl_function" href="namespacecamp__aero__phase__data.html#a750a31ddcd49989a85e6c30a8bc424e4">constructor</a></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  <span class="keyword">end interface </span><a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span> </div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="keyword">contains</span></div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span> </div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment"></span> </div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span><span class="comment">  !&gt; Constructor for condensed phase diffusion reaction</span></div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno"><a class="line" href="namespacecamp__rxn__condensed__phase__diffusion.html#a645f47568858bfe6a523c0b24e231ea6">  121</a></span>  <span class="keyword">function </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a750a31ddcd49989a85e6c30a8bc424e4">constructor</a>() <span class="keyword">result</span>(new_obj)</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="comment"></span> </div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span><span class="comment">    !&gt; A new reaction instance</span></div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a>), <span class="keywordtype">pointer</span> :: new_obj</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keyword">allocate</span>(new_obj)</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    new_obj%rxn_phase = <a class="code hl_variable" href="namespacecamp__rxn__data.html#a5af1c18da3738674ca3911fe3acf3102">aero_rxn</a></div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>  <span class="keyword">end function </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a750a31ddcd49989a85e6c30a8bc424e4">constructor</a></div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span> </div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span><span class="comment"></span> </div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="comment">  !&gt; Initialize the reaction data, validating component data and loading</span></div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span><span class="comment">  !! any required information into the condensed data arrays for use during</span></div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span><span class="comment">  !! solving</span></div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno"><a class="line" href="namespacecamp__rxn__condensed__phase__diffusion.html#a4db01d30afe2769fa12155b6b596ae13">  136</a></span>  <span class="keyword">subroutine </span><a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1initialize.html">initialize</a>(this, chem_spec_data, aero_phase, aero_rep, n_cells)</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span><span class="comment"></span> </div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span><span class="comment">    !&gt; Reaction data</span></div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    <span class="keywordtype">class</span>(<a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a>), <span class="keywordtype">intent(inout)</span> :: this<span class="comment"></span></div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span><span class="comment">    !&gt; Chemical species data</span></div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__chem__spec__data_1_1chem__spec__data__t.html">chem_spec_data_t</a>), <span class="keywordtype">intent(in)</span> :: chem_spec_data<span class="comment"></span></div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span><span class="comment">    !&gt; Aerosol phase data</span></div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    <span class="keywordtype">type</span>(<a class="code hl_struct" href="structcamp__aero__phase__data_1_1aero__phase__data__ptr.html">aero_phase_data_ptr</a>), <span class="keywordtype">intent(in)</span> :: aero_phase(:)<span class="comment"></span></div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span><span class="comment">    !&gt; Aerosol representations</span></div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    <span class="keywordtype">type</span>(<a class="code hl_struct" href="structcamp__aero__rep__data_1_1aero__rep__data__ptr.html">aero_rep_data_ptr</a>), <span class="keywordtype">pointer</span>, <span class="keywordtype">intent(in)</span> :: aero_rep(:)<span class="comment"></span></div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span><span class="comment">    !&gt; Number of grid cells to solve simultaneously</span></div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    <span class="keywordtype">integer(kind=i_kind)</span>, <span class="keywordtype">intent(in)</span> :: n_cells</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__aero__phase__data_1_1aero__phase__data__t.html">aero_phase_data_t</a>), <span class="keywordtype">pointer</span> :: aero_phase_data</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span> </div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__util_1_1string__t.html">string_t</a>), <span class="keywordtype">allocatable</span> :: diffusion_phase_names(:)</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__util_1_1string__t.html">string_t</a>), <span class="keywordtype">allocatable</span> :: diffusion_species_names(:)</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__util_1_1string__t.html">string_t</a>), <span class="keywordtype">allocatable</span> :: diffusion_species_names_inner(:), diffusion_species_names_outer(:)</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__util_1_1string__t.html">string_t</a>), <span class="keywordtype">allocatable</span> :: diffusion_phase_names_inner(:), diffusion_phase_names_outer(:)</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__property_1_1property__t.html">property_t</a>), <span class="keywordtype">pointer</span> :: species, spec_props, spec_property_set, aero_phase_property_set</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keywordtype">character(len=:)</span>, <span class="keywordtype">allocatable</span> :: key_name, error_msg</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keywordtype">character(len=:)</span>, <span class="keywordtype">allocatable</span> :: phase_name, species_name</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="keywordtype">character(len=:)</span>, <span class="keywordtype">allocatable</span> :: inner_phase_name, outer_phase_name</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: num_adjacent_pairs</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: i_aero_rep, i_aero_id, i, i_adj_rep_id</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: i_phase, i_species, i_adj_pairs</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    <span class="keywordtype">logical</span> :: found_inner_coeff, found_outer_coeff</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    <span class="keywordtype">integer(kind=i_kind)</span>, <span class="keywordtype">allocatable</span> :: adj_phase_size(:)</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    <span class="keywordtype">type</span>(<a class="code hl_struct" href="structcamp__aero__rep__data_1_1index__pair__t.html">index_pair_t</a>), <span class="keywordtype">allocatable</span> :: adjacent_phases(:)</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keywordtype">integer(kind=i_kind)</span>, <span class="keywordtype">allocatable</span> :: phase_ids(:)</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span><span class="keywordtype">    real</span>(kind=<a class="code hl_variable" href="namespacecamp__constants.html#a0119047cbd11c89a02f10be5c5edf7ab">dp</a>) :: temp_real</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: max_jac_elem, total_jac_elem, pair_jac_elem</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span> </div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="comment">! Get the property set</span></div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keywordflow">if</span> (.not. <span class="keyword">associated</span>(this%property_set)) <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#a970b40b46d26e937fb3cdc0b9217b86c">die_msg</a>(300992470, &amp;</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>            <span class="stringliteral">&quot;Missing property set needed to initialize reaction&quot;</span>)</div>
 <div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span> </div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span> </div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="comment">! Allocate space for phases and species involved in reaction</span></div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keyword">allocate</span>(diffusion_phase_names(species%size()))</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keyword">allocate</span>(diffusion_species_names(species%size()))</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    </div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    <span class="keyword">call </span>species%iter_reset()</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="keywordflow">do</span> i_species = 1, species%size()</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span> </div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>      <span class="comment">! Get the species properties</span></div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(815257799, species%get_property_t(val=spec_props), &amp;</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>              <span class="stringliteral">&quot;Invalid structure for species &#39;&quot;</span>// &amp;</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>              <a class="code hl_interface" href="interfacecamp__util_1_1to__string.html">to_string</a>(i_species)// &amp;</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>              <span class="stringliteral">&quot;&#39; in condensed phase diffusion reaction.&quot;</span>)</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    <span class="comment">! Get the species involved in diffusion</span></div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    key_name = <span class="stringliteral">&quot;species&quot;</span></div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(712818751, &amp;</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>                    this%property_set%get_property_t(key_name, species), &amp;</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>                    <span class="stringliteral">&quot;Missing species for condensed phase diffusion &quot;</span>// &amp;</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>                    <span class="stringliteral">&quot;reaction&quot;</span>)</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>                    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(340551815, species%size() .gt. 0, &amp;</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>                    <span class="stringliteral">&quot;No species specified for the condensed phase &quot;</span>// &amp;</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>                    <span class="stringliteral">&quot;diffusion reaction.&quot;</span>)</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>                    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(023007260, species%size() .lt. 3, &amp;</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>                    <span class="stringliteral">&quot;Too many species specified for condensed phase &quot;</span>// &amp;</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>                    <span class="stringliteral">&quot;diffusion reaction (two species maximum).&quot;</span>)</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span> </div>
 <div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span> </div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>      <span class="comment">! Get the phase names</span></div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>      key_name = <span class="stringliteral">&quot;phase&quot;</span></div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(354574496, spec_props%get_string(key_name, phase_name), &amp;</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>               <span class="stringliteral">&quot;Missing phase name in condensed phase diffusion reaction for species entry &quot;</span>// &amp;</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>               trim(<a class="code hl_interface" href="interfacecamp__util_1_1to__string.html">to_string</a>(i_species)))</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>      diffusion_phase_names(i_species)%string = phase_name</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="comment">! Allocate space for phases and species involved in reaction</span></div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    <span class="keyword">allocate</span>(diffusion_phase_names(2))</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    <span class="keyword">allocate</span>(diffusion_species_names(2))</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    </div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    <span class="keyword">call </span>species%iter_reset()</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    <span class="keywordflow">do</span> i_species = 1, species%size()</div>
 <div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span> </div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>      <span class="comment">! Get the associated species names</span></div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>      key_name = <span class="stringliteral">&quot;name&quot;</span></div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(629919883, spec_props%get_string(key_name, species_name), &amp;</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>              <span class="stringliteral">&quot;Missing species name in condensed phase diffusion reaction for species entry &quot;</span>// &amp;</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>               trim(<a class="code hl_interface" href="interfacecamp__util_1_1to__string.html">to_string</a>(i_species)))</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>      diffusion_species_names(i_species)%string = species_name</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span> </div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>      <span class="keyword">call </span>species%iter_next()</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span><span class="keywordflow">    end do</span></div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span> </div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    <span class="comment">! If only one phase/species pair is found then add that phase/species pair</span></div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    <span class="comment">! to the second element of the diffusion_phase_names and diffusion_species_names</span></div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="comment">! arrays for indexing purposes</span></div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(diffusion_species_names)) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>      <span class="keywordflow">if</span> (<span class="keyword">size</span>(diffusion_species_names) == 1) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>        diffusion_phase_names = [diffusion_phase_names, diffusion_phase_names(1)]</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>        diffusion_species_names = [diffusion_species_names, diffusion_species_names(1)]</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="keywordflow">      end if</span></div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="keywordflow">    end if</span></div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>      <span class="comment">! Get the species properties</span></div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(815257799, species%get_property_t(val=spec_props), &amp;</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>              <span class="stringliteral">&quot;Invalid structure for species &#39;&quot;</span>// &amp;</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>              <a class="code hl_interface" href="interfacecamp__util_1_1to__string.html">to_string</a>(i_species)// &amp;</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>              <span class="stringliteral">&quot;&#39; in condensed phase diffusion reaction.&quot;</span>)</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span> </div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>      <span class="comment">! Get the phase names</span></div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>      key_name = <span class="stringliteral">&quot;phase&quot;</span></div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(354574496, spec_props%get_string(key_name, phase_name), &amp;</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>               <span class="stringliteral">&quot;Missing phase name in condensed phase diffusion reaction for species entry &quot;</span>// &amp;</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>               trim(<a class="code hl_interface" href="interfacecamp__util_1_1to__string.html">to_string</a>(i_species)))</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>      diffusion_phase_names(i_species)%string = phase_name</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span> </div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>      <span class="comment">! Get the associated species names</span></div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>      key_name = <span class="stringliteral">&quot;name&quot;</span></div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(629919883, spec_props%get_string(key_name, species_name), &amp;</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>              <span class="stringliteral">&quot;Missing species name in condensed phase diffusion reaction for species entry &quot;</span>// &amp;</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>               trim(<a class="code hl_interface" href="interfacecamp__util_1_1to__string.html">to_string</a>(i_species)))</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>      diffusion_species_names(i_species)%string = species_name</div>
 <div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span> </div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    <span class="comment">! Make sure the phase and species names array are the correct length.</span></div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(593348903, <span class="keyword">size</span>(diffusion_phase_names) .le. 2, &amp;</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>       <span class="stringliteral">&quot;Too many diffusing species in diffusion_phase_names array.&quot;</span>)</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(379981970, <span class="keyword">size</span>(diffusion_species_names) .le. 2, &amp;</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>       <span class="stringliteral">&quot;Too many diffusing species in diffusion_species_names array.&quot;</span>) </div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    </div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="comment">! Allocate space in the condensed data arrays early so macros can be used</span></div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="comment">! TODO: allocate int data and real data once length is known</span></div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keyword">allocate</span>(this%condensed_data_int(block_size_ * 20 ))</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    <span class="keyword">allocate</span>(this%condensed_data_real(block_size_ * 2 ))</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    this%condensed_data_int(:) = int(0, kind=<a class="code hl_variable" href="namespacecamp__constants.html#aec214d61ec1cbcbe6ad8bea430b9b957">i_kind</a>)</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    this%condensed_data_real(:) = real(0.0, kind=<a class="code hl_variable" href="namespacecamp__constants.html#a0119047cbd11c89a02f10be5c5edf7ab">dp</a>)</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>      <span class="keyword">call </span>species%iter_next()</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span><span class="keywordflow">    end do</span></div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span> </div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="comment">! If only one phase/species pair is found then add that phase/species pair</span></div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    <span class="comment">! to the second element of the diffusion_phase_names and diffusion_species_names</span></div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="comment">! arrays for indexing purposes.</span></div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(diffusion_species_names) .and. <span class="keyword">size</span>(diffusion_species_names) .ge. 2) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>      <span class="keywordflow">if</span> (species%size() == 1) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>        diffusion_phase_names(2) = diffusion_phase_names(1)</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        diffusion_species_names(2) = diffusion_species_names(1)</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span><span class="keywordflow">      end if</span></div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span><span class="keywordflow">    end if</span></div>
 <div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span> </div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="comment">! Check that the species exist in adjacent layers. </span></div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="comment">! For the modal/binned aerosol representation (no layers) the adjacent_phases array</span></div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="comment">! is always 0.</span></div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="comment">! Accumulate adjacent phase pairs from all aerosol representations</span></div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keyword">allocate</span>(adj_phase_size(<span class="keyword">size</span>(aero_rep)))</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    num_adjacent_pairs = 0</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    <span class="keywordflow">do</span> i_aero_rep = 1, <span class="keyword">size</span>(aero_rep) </div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>      <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a> = aero_rep(i_aero_rep)%val%adjacent_phases(diffusion_phase_names(1)%string, &amp;</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>         diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string)</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>      adj_phase_size(i_aero_rep) = <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>      num_adjacent_pairs = num_adjacent_pairs + <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span><span class="keywordflow">    end do</span></div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    num_adjacent_pairs_ = num_adjacent_pairs</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="comment">! Make sure the phase and species names array are the correct length.</span></div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(593348903, <span class="keyword">size</span>(diffusion_phase_names) .le. 2, &amp;</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>       <span class="stringliteral">&quot;Too many diffusing species in diffusion_phase_names array.&quot;</span>)</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(379981970, <span class="keyword">size</span>(diffusion_species_names) .le. 2, &amp;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>       <span class="stringliteral">&quot;Too many diffusing species in diffusion_species_names array.&quot;</span>) </div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    </div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    error_msg = <span class="stringliteral">&quot; for condensed phase diffusion of aerosol species &#39;&quot;</span>// &amp;</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>                diffusion_species_names(1)%string//<span class="stringliteral">&quot;&#39; to aerosol species &#39;&quot;</span>// &amp;</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>                diffusion_species_names(<span class="keyword">SIZE</span>(diffusion_species_names))%string</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(161043212, <span class="keyword">associated</span>(aero_rep), &amp;</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>            <span class="stringliteral">&quot;Missing aerosol representation&quot;</span>//error_msg)</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(411220610, <span class="keyword">size</span>(aero_rep).gt.0, &amp;</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>            <span class="stringliteral">&quot;Missing aerosol representation&quot;</span>//error_msg)</div>
 <div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    i_adj_pairs = 0</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordflow">do</span> i_aero_rep = 1, <span class="keyword">size</span>(aero_rep)</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>      <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a> = aero_rep(i_aero_rep)%val%adjacent_phases(diffusion_phase_names(1)%string, &amp;</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>         diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string)</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>      <span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>        i_adj_pairs = i_adj_pairs + 1</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>        phase_id_inner_(i_adj_pairs) = <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%first_</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>        phase_id_outer_(i_adj_pairs) = <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%second_</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span><span class="keywordflow">      end do</span></div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span><span class="keywordflow">    end do</span></div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span> </div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    <span class="comment">! Map the diffusing phases and species to the inner and outer phases for each adjacent phase pair. </span></div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    i_adj_pairs = 0</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>    <span class="keyword">allocate</span>(diffusion_phase_names_inner(num_adjacent_pairs))</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    <span class="keyword">allocate</span>(diffusion_phase_names_outer(num_adjacent_pairs))</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keyword">allocate</span>(diffusion_species_names_inner(num_adjacent_pairs))</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    <span class="keyword">allocate</span>(diffusion_species_names_outer(num_adjacent_pairs))</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="keywordflow">do</span> i_aero_rep = 1, <span class="keyword">size</span>(aero_rep)</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>      <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a> = aero_rep(i_aero_rep)%val%adjacent_phases(diffusion_phase_names(1)%string, &amp;</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>          diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string)</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>      <span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>        i_adj_pairs = i_adj_pairs + 1</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>        inner_phase_name = aero_rep(i_aero_rep)%val%aero_phase(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%first_)%val%name()</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>        outer_phase_name = aero_rep(i_aero_rep)%val%aero_phase(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%second_)%val%name()</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span> </div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>        <span class="keywordflow">if</span> (inner_phase_name .eq. diffusion_phase_names(1)%string) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>          diffusion_species_names_inner(i_adj_pairs) = diffusion_species_names(1)</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>          diffusion_phase_names_inner(i_adj_pairs) = diffusion_phase_names(1)</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> (inner_phase_name .eq. diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>          diffusion_species_names_inner(i_adj_pairs) = diffusion_species_names(<span class="keyword">SIZE</span>(diffusion_species_names))</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>          diffusion_phase_names_inner(i_adj_pairs) = diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>        <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>          <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#a970b40b46d26e937fb3cdc0b9217b86c">die_msg</a>(918766455, <span class="stringliteral">&quot;Could not map inner phase name to diffusing species.&quot;</span>)</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span><span class="keywordflow">        end if</span></div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>        <span class="keywordflow">if</span> (outer_phase_name .eq. diffusion_phase_names(1)%string) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>          diffusion_species_names_outer(i_adj_pairs) = diffusion_species_names(1)</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>          diffusion_phase_names_outer(i_adj_pairs) = diffusion_phase_names(1)</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> (outer_phase_name .eq. diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>          diffusion_species_names_outer(i_adj_pairs) = diffusion_species_names(<span class="keyword">SIZE</span>(diffusion_species_names))</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>          diffusion_phase_names_outer(i_adj_pairs) = diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>        <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>          <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#a970b40b46d26e937fb3cdc0b9217b86c">die_msg</a>(286189763, <span class="stringliteral">&quot;Could not map outer phase name to diffusing species.&quot;</span>)</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span><span class="keywordflow">        end if</span></div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span><span class="keywordflow">      end do</span></div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span><span class="keywordflow">    end do</span></div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    <span class="keywordflow">if</span> (i_adj_pairs .ne. num_adjacent_pairs_ .or. &amp;</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>        <span class="keyword">size</span>(diffusion_phase_names_inner) .ne. num_adjacent_pairs_ .or. &amp;</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>        <span class="keyword">size</span>(diffusion_phase_names_outer) .ne. num_adjacent_pairs_ .or. &amp;</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        <span class="keyword">size</span>(diffusion_species_names_inner) .ne. num_adjacent_pairs_ .or. &amp;</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>        <span class="keyword">size</span>(diffusion_species_names_outer) .ne. num_adjacent_pairs_) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#a970b40b46d26e937fb3cdc0b9217b86c">die_msg</a>(286189821, <span class="stringliteral">&quot;Mismatch between number of adjacent phase pairs and number of diffusion species.&quot;</span>)</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span><span class="keywordflow">    end if</span></div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span> </div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    i_adj_pairs = 0</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>    <span class="keywordflow">do</span> i_aero_rep = 1, <span class="keyword">size</span>(aero_rep)</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>      <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a> = aero_rep(i_aero_rep)%val%adjacent_phases(diffusion_phase_names(1)%string, &amp;</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>         diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string)</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>      <span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>        i_adj_pairs = i_adj_pairs + 1</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>        aero_spec_inner_(i_adj_pairs) = aero_rep(i_aero_rep)%val%spec_state_id_by_phase( &amp;</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>              <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%first_, diffusion_species_names_inner(i_adj_pairs)%string)</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>        aero_spec_outer_(i_adj_pairs) = aero_rep(i_aero_rep)%val%spec_state_id_by_phase( &amp;</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>              <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%second_, diffusion_species_names_outer(i_adj_pairs)%string)</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span><span class="keywordflow">      end do</span></div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span><span class="keywordflow">    end do</span></div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span> </div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(051987857, num_adjacent_pairs .gt. 0, &amp;</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>       <span class="stringliteral">&quot;No adjacent phases found condensed phase diffusion reaction.&quot;</span>)</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span> </div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>    <span class="comment">! Create the arrays of diffusion coefficients for each adjacent phase pair</span></div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>    found_inner_coeff = .false.</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>    found_outer_coeff = .false.</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>    <span class="keywordflow">do</span> i_phase = 1, <span class="keyword">size</span>(aero_phase)</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>      <span class="keywordflow">do</span> i_adj_pairs = 1, num_adjacent_pairs</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        <span class="keywordflow">if</span> (aero_phase(i_phase)%val%name() .eq. diffusion_phase_names_inner(i_adj_pairs)%string) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>          spec_property_set =&gt; aero_phase(i_phase)%val%get_spec_property_set( &amp;</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>                  diffusion_species_names_inner(i_adj_pairs)%string)</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>          key_name = <span class="stringliteral">&quot;diffusion coefficient [m2 s-1]&quot;</span></div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>          <span class="keywordflow">if</span> (spec_property_set%get_real(key_name, temp_real)) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>            diff_coeff_inner_(i_adj_pairs) = temp_real</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>            found_inner_coeff = .true.</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span><span class="keywordflow">          end if</span></div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span><span class="keywordflow">        end if</span></div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>        <span class="keywordflow">if</span> (aero_phase(i_phase)%val%name() .eq. diffusion_phase_names_outer(i_adj_pairs)%string) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>          spec_property_set =&gt; aero_phase(i_phase)%val%get_spec_property_set( &amp;</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>                  diffusion_species_names_outer(i_adj_pairs)%string)</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>          key_name = <span class="stringliteral">&quot;diffusion coefficient [m2 s-1]&quot;</span></div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>          <span class="keywordflow">if</span> (spec_property_set%get_real(key_name, temp_real)) <span class="keywordflow">then</span></div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>            diff_coeff_outer_(i_adj_pairs) = temp_real</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>            found_outer_coeff = .true.</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span><span class="keywordflow">          end if</span></div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span><span class="keywordflow">        end if</span></div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span><span class="keywordflow">      end do</span></div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span><span class="keywordflow">    end do</span></div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span> </div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(857293144, found_inner_coeff, <span class="stringliteral">&quot;Missing diffusion coefficient [m2 s-1] for species &#39;&quot;</span>// &amp;</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>                    diffusion_species_names(1)%string//<span class="stringliteral">&quot;&#39; in phase &#39;&quot;</span>// &amp;</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>                    diffusion_phase_names(1)%string//<span class="stringliteral">&quot;&#39;.&quot;</span>)</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(857293145, found_outer_coeff, <span class="stringliteral">&quot;Missing diffusion coefficient [m2 s-1] for species &#39;&quot;</span>// &amp;</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>                    diffusion_species_names(<span class="keyword">SIZE</span>(diffusion_species_names))%string//<span class="stringliteral">&quot;&#39; in phase &#39;&quot;</span>// &amp;</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>                    diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string//<span class="stringliteral">&quot;&#39;.&quot;</span>)</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span> </div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    <span class="comment">! Set up a general error message</span></div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>    error_msg = <span class="stringliteral">&quot; for condensed phase diffusion of aerosol species &#39;&quot;</span>// &amp;</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>                diffusion_species_names(1)%string//<span class="stringliteral">&quot;&#39; to aerosol species &#39;&quot;</span>// &amp;</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>                diffusion_species_names(<span class="keyword">SIZE</span>(diffusion_species_names))%string</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span> </div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>    <span class="comment">! Check for aerosol representations</span></div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(161043212, <span class="keyword">associated</span>(aero_rep), &amp;</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>            <span class="stringliteral">&quot;Missing aerosol representation&quot;</span>//error_msg)</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(411220610, <span class="keyword">size</span>(aero_rep).gt.0, &amp;</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>            <span class="stringliteral">&quot;Missing aerosol representation&quot;</span>//error_msg)</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span> </div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>    <span class="comment">! Save space for the environment-dependent parameters</span></div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    this%num_env_params = num_env_param_</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span> </div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>     <span class="comment">! Set aerosol phase specific indices</span></div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    i_adj_rep_id = 1</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>    i_aero_id = 1</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>    <span class="keywordflow">do</span> i_aero_rep = 1, <span class="keyword">size</span>(aero_rep)</div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>      <span class="keywordflow">do</span> i_adj_pairs = 1, adj_phase_size(i_aero_rep)</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>        aero_rep_id_(i_adj_rep_id) = i_aero_id</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>        i_adj_rep_id = i_adj_rep_id + 1</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span><span class="keywordflow">      end do</span></div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>      i_aero_id = i_aero_id + 1</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span><span class="keywordflow">    end do</span></div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span> </div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    <span class="keyword">deallocate</span>(adj_phase_size)</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span> </div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>  <span class="keyword">end subroutine </span><a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1initialize.html">initialize</a></div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span> </div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span><span class="comment"></span> </div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span><span class="comment">  !&gt; Finalize the reaction</span></div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno"><a class="line" href="namespacecamp__rxn__condensed__phase__diffusion.html#afe5b7080739f3ed5aa25cf9629288d55">  375</a></span>  <span class="keyword">subroutine </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a8eebec681f9d24bd7741bb357f7c4e43">finalize</a>(this)</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span><span class="comment"></span> </div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span><span class="comment">    !&gt; Reaction data</span></div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a>), <span class="keywordtype">intent(inout)</span> :: this</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="comment">! Check that the species exist in adjacent layers. </span></div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="comment">! For the modal/binned aerosol representation (no layers) the adjacent_phases array</span></div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    <span class="comment">! is always 0.</span></div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="comment">! Accumulate adjacent phase pairs from all aerosol representations</span></div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keyword">allocate</span>(adj_phase_size(<span class="keyword">size</span>(aero_rep)))</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    num_adjacent_pairs = 0</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    total_jac_elem = 0</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    max_jac_elem = 0</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keywordflow">do</span> i_aero_rep = 1, <span class="keyword">size</span>(aero_rep)</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>      <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a> = aero_rep(i_aero_rep)%val%adjacent_phases(diffusion_phase_names(1)%string, &amp;</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>         diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string)</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>      adj_phase_size(i_aero_rep) = <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>      num_adjacent_pairs = num_adjacent_pairs + <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>      <span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>        pair_jac_elem = aero_rep(i_aero_rep)%val%num_jac_elem(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%first_) + &amp;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>                        aero_rep(i_aero_rep)%val%num_jac_elem(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%second_)</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>        total_jac_elem = total_jac_elem + pair_jac_elem</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>        max_jac_elem = max(max_jac_elem, pair_jac_elem)</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span><span class="keywordflow">      end do</span></div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span><span class="keywordflow">    end do</span></div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(051987857, num_adjacent_pairs .gt. 0, &amp;</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>       <span class="stringliteral">&quot;No adjacent phases found condensed phase diffusion reaction.&quot;</span>)</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span> </div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    <span class="comment">! Match the packed integer and real layouts shared with the C solver.</span></div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    <span class="keyword">allocate</span>(this%condensed_data_int(num_int_prop_ + 14*num_adjacent_pairs + total_jac_elem))</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>    <span class="keyword">allocate</span>(this%condensed_data_real(num_real_prop_ + 2*num_adjacent_pairs + 25*max_jac_elem))</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>    this%condensed_data_int(:) = int(0, kind=<a class="code hl_variable" href="namespacecamp__constants.html#aec214d61ec1cbcbe6ad8bea430b9b957">i_kind</a>)</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    this%condensed_data_real(:) = real(0.0, kind=<a class="code hl_variable" href="namespacecamp__constants.html#a0119047cbd11c89a02f10be5c5edf7ab">dp</a>)</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    num_adjacent_pairs_ = num_adjacent_pairs</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    max_jac_elem_ = max_jac_elem</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span> </div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    i_adj_pairs = 0</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>    <span class="keyword">allocate</span>(diffusion_phase_names_inner(num_adjacent_pairs))</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="keyword">allocate</span>(diffusion_phase_names_outer(num_adjacent_pairs))</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    <span class="keyword">allocate</span>(diffusion_species_names_inner(num_adjacent_pairs))</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    <span class="keyword">allocate</span>(diffusion_species_names_outer(num_adjacent_pairs))</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <span class="keywordflow">do</span> i_aero_rep = 1, <span class="keyword">size</span>(aero_rep)</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>      <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a> = aero_rep(i_aero_rep)%val%adjacent_phases(diffusion_phase_names(1)%string, &amp;</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>          diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string)</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>      <span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>)</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>        i_adj_pairs = i_adj_pairs + 1</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>        phase_id_inner_(i_adj_pairs) = <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%first_</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>        phase_id_outer_(i_adj_pairs) = <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%second_</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>        <span class="comment">! Set the number of Jacobian elements for each adjacent phase pair</span></div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>        num_jac_elem_inner_(i_adj_pairs) = aero_rep(i_aero_rep)%val%num_jac_elem(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%first_)</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>        num_jac_elem_outer_(i_adj_pairs) = aero_rep(i_aero_rep)%val%num_jac_elem(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%second_)</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>        <span class="comment">! Cumulative sum of the number of Jacobian elements for each adjacent phase pair, used to index into the condensed_data_real array</span></div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>        <span class="keywordflow">if</span> (i_adj_pairs == 1) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>          num_jac_elem_total_(i_adj_pairs) = 0</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>        <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>          num_jac_elem_total_(i_adj_pairs) = num_jac_elem_total_(i_adj_pairs-1) + num_jac_elem_inner_(i_adj_pairs-1) + num_jac_elem_outer_(i_adj_pairs-1)</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span><span class="keywordflow">        end if</span></div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>        inner_phase_name = aero_rep(i_aero_rep)%val%aero_phase(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%first_)%val%name()</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>        outer_phase_name = aero_rep(i_aero_rep)%val%aero_phase(<a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%second_)%val%name()</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span> </div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>        <span class="keywordflow">if</span> (inner_phase_name .eq. diffusion_phase_names(1)%string) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>          diffusion_species_names_inner(i_adj_pairs) = diffusion_species_names(1)</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>          diffusion_phase_names_inner(i_adj_pairs) = diffusion_phase_names(1)</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> (inner_phase_name .eq. diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>          diffusion_species_names_inner(i_adj_pairs) = diffusion_species_names(<span class="keyword">SIZE</span>(diffusion_species_names))</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>          diffusion_phase_names_inner(i_adj_pairs) = diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>        <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>          <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#a970b40b46d26e937fb3cdc0b9217b86c">die_msg</a>(918766455, <span class="stringliteral">&quot;Could not map inner phase name to diffusing species.&quot;</span>)</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span><span class="keywordflow">        end if</span></div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>        <span class="keywordflow">if</span> (outer_phase_name .eq. diffusion_phase_names(1)%string) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>          diffusion_species_names_outer(i_adj_pairs) = diffusion_species_names(1)</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>          diffusion_phase_names_outer(i_adj_pairs) = diffusion_phase_names(1)</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> (outer_phase_name .eq. diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>          diffusion_species_names_outer(i_adj_pairs) = diffusion_species_names(<span class="keyword">SIZE</span>(diffusion_species_names))</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>          diffusion_phase_names_outer(i_adj_pairs) = diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>        <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>          <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#a970b40b46d26e937fb3cdc0b9217b86c">die_msg</a>(286189763, <span class="stringliteral">&quot;Could not map outer phase name to diffusing species.&quot;</span>)</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span><span class="keywordflow">        end if</span></div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span> </div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        aero_spec_inner_(i_adj_pairs) = aero_rep(i_aero_rep)%val%spec_state_id_by_phase( &amp;</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>              <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%first_, diffusion_species_names_inner(i_adj_pairs)%string)</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        aero_spec_outer_(i_adj_pairs) = aero_rep(i_aero_rep)%val%spec_state_id_by_phase( &amp;</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>              <a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">adjacent_phases</a>(i)%second_, diffusion_species_names_outer(i_adj_pairs)%string)</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span><span class="keywordflow">      end do</span></div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span><span class="keywordflow">    end do</span></div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    <span class="keywordflow">if</span> (i_adj_pairs .ne. num_adjacent_pairs_ .or. &amp;</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>        <span class="keyword">size</span>(diffusion_phase_names_inner) .ne. num_adjacent_pairs_ .or. &amp;</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        <span class="keyword">size</span>(diffusion_phase_names_outer) .ne. num_adjacent_pairs_ .or. &amp;</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>        <span class="keyword">size</span>(diffusion_species_names_inner) .ne. num_adjacent_pairs_ .or. &amp;</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        <span class="keyword">size</span>(diffusion_species_names_outer) .ne. num_adjacent_pairs_) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#a970b40b46d26e937fb3cdc0b9217b86c">die_msg</a>(286189821, <span class="stringliteral">&quot;Mismatch between number of adjacent phase pairs and number of diffusion species.&quot;</span>)</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span><span class="keywordflow">    end if</span></div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span> </div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    <span class="comment">! Create the arrays of diffusion coefficients for each adjacent phase pair</span></div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>    found_inner_coeff = .false.</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    found_outer_coeff = .false.</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="keywordflow">do</span> i_phase = 1, <span class="keyword">size</span>(aero_phase)</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>      <span class="keywordflow">do</span> i_adj_pairs = 1, num_adjacent_pairs</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>        <span class="keywordflow">if</span> (aero_phase(i_phase)%val%name() .eq. diffusion_phase_names_inner(i_adj_pairs)%string) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>          spec_property_set =&gt; aero_phase(i_phase)%val%get_spec_property_set( &amp;</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>                  diffusion_species_names_inner(i_adj_pairs)%string)</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>          key_name = <span class="stringliteral">&quot;diffusion coefficient [m2 s-1]&quot;</span></div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>          <span class="keywordflow">if</span> (spec_property_set%get_real(key_name, temp_real)) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>            diff_coeff_inner_(i_adj_pairs) = temp_real</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>            found_inner_coeff = .true.</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span><span class="keywordflow">          end if</span></div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span><span class="keywordflow">        end if</span></div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>        <span class="keywordflow">if</span> (aero_phase(i_phase)%val%name() .eq. diffusion_phase_names_outer(i_adj_pairs)%string) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>          spec_property_set =&gt; aero_phase(i_phase)%val%get_spec_property_set( &amp;</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>                  diffusion_species_names_outer(i_adj_pairs)%string)</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>          key_name = <span class="stringliteral">&quot;diffusion coefficient [m2 s-1]&quot;</span></div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>          <span class="keywordflow">if</span> (spec_property_set%get_real(key_name, temp_real)) <span class="keywordflow">then</span></div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>            diff_coeff_outer_(i_adj_pairs) = temp_real</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>            found_outer_coeff = .true.</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span><span class="keywordflow">          end if</span></div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span><span class="keywordflow">        end if</span></div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span><span class="keywordflow">      end do</span></div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span><span class="keywordflow">    end do</span></div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span> </div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(857293144, found_inner_coeff, <span class="stringliteral">&quot;Missing diffusion coefficient [m2 s-1] for species &#39;&quot;</span>// &amp;</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>                    diffusion_species_names(1)%string//<span class="stringliteral">&quot;&#39; in phase &#39;&quot;</span>// &amp;</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>                    diffusion_phase_names(1)%string//<span class="stringliteral">&quot;&#39;.&quot;</span>)</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>    <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__util.html#ab4e745d4a05763568bf773598f30e91f">assert_msg</a>(857293145, found_outer_coeff, <span class="stringliteral">&quot;Missing diffusion coefficient [m2 s-1] for species &#39;&quot;</span>// &amp;</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>                    diffusion_species_names(<span class="keyword">SIZE</span>(diffusion_species_names))%string//<span class="stringliteral">&quot;&#39; in phase &#39;&quot;</span>// &amp;</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>                    diffusion_phase_names(<span class="keyword">SIZE</span>(diffusion_phase_names))%string//<span class="stringliteral">&quot;&#39;.&quot;</span>)</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span> </div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    <span class="comment">! Save space for the environment-dependent parameters</span></div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>    this%num_env_params = num_env_param_</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span> </div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    <span class="comment">! Set aerosol phase specific indices</span></div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>    i_adj_rep_id = 1</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>    i_aero_id = 1</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    <span class="keywordflow">do</span> i_aero_rep = 1, <span class="keyword">size</span>(aero_rep)</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>      <span class="keywordflow">do</span> i_adj_pairs = 1, adj_phase_size(i_aero_rep)</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>        aero_rep_id_(i_adj_rep_id) = i_aero_id</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>        i_adj_rep_id = i_adj_rep_id + 1</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span><span class="keywordflow">      end do</span></div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>      i_aero_id = i_aero_id + 1</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span><span class="keywordflow">    end do</span></div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span> </div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>    <span class="keyword">deallocate</span>(adj_phase_size)</div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span> </div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>  <span class="keyword">end subroutine </span><a class="code hl_interface" href="interfacecamp__aero__rep__data_1_1initialize.html">initialize</a></div>
 <div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span> </div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>    <span class="keywordflow">if</span> (<span class="keyword">associated</span>(this%property_set)) &amp;</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>            <span class="keyword">deallocate</span>(this%property_set)</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>    <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(this%condensed_data_real)) &amp;</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>            <span class="keyword">deallocate</span>(this%condensed_data_real)</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>    <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(this%condensed_data_int)) &amp;</div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>            <span class="keyword">deallocate</span>(this%condensed_data_int)</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span> </div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>  <span class="keyword">end subroutine </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a8eebec681f9d24bd7741bb357f7c4e43">finalize</a></div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span> </div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span><span class="comment"></span> </div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span><span class="comment">  !&gt; Finalize an array of reactions</span></div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno"><a class="line" href="namespacecamp__rxn__condensed__phase__diffusion.html#a1c08e5fde4fcb23e3e03ba30df57957f">  392</a></span>  <span class="keyword">subroutine </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a0e828293ef8b5cc169dfe653abed14e8">finalize_array</a>(this)</div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>  <span class="comment"></span></div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span><span class="comment">    !&gt; Array of reaction data</span></div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a>), <span class="keywordtype">intent(inout)</span> :: this(:)</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span><span class="comment"></span> </div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span><span class="comment">  !&gt; Finalize the reaction</span></div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno"><a class="line" href="namespacecamp__rxn__condensed__phase__diffusion.html#afe5b7080739f3ed5aa25cf9629288d55">  383</a></span>  <span class="keyword">subroutine </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a8eebec681f9d24bd7741bb357f7c4e43">finalize</a>(this)</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span><span class="comment"></span> </div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span><span class="comment">    !&gt; Reaction data</span></div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a>), <span class="keywordtype">intent(inout)</span> :: this</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span> </div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>    <span class="keywordflow">if</span> (<span class="keyword">associated</span>(this%property_set)) &amp;</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>            <span class="keyword">deallocate</span>(this%property_set)</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>    <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(this%condensed_data_real)) &amp;</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>            <span class="keyword">deallocate</span>(this%condensed_data_real)</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>    <span class="keywordflow">if</span> (<span class="keyword">allocated</span>(this%condensed_data_int)) &amp;</div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>            <span class="keyword">deallocate</span>(this%condensed_data_int)</div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span> </div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>  <span class="keyword">end subroutine </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a8eebec681f9d24bd7741bb357f7c4e43">finalize</a></div>
 <div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span> </div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: i</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span> </div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>    <span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(this)</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a8eebec681f9d24bd7741bb357f7c4e43">finalize</a>(this(i))</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span><span class="keywordflow">    end do</span></div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span> </div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>  <span class="keyword">end subroutine </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a0e828293ef8b5cc169dfe653abed14e8">finalize_array</a></div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span><span class="comment"></span> </div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span><span class="comment">  !&gt; Finalize an array of reactions</span></div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno"><a class="line" href="namespacecamp__rxn__condensed__phase__diffusion.html#a1c08e5fde4fcb23e3e03ba30df57957f">  400</a></span>  <span class="keyword">subroutine </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a0e828293ef8b5cc169dfe653abed14e8">finalize_array</a>(this)</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>  <span class="comment"></span></div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span><span class="comment">    !&gt; Array of reaction data</span></div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>    <span class="keywordtype">type</span>(<a class="code hl_interface" href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">rxn_condensed_phase_diffusion_t</a>), <span class="keywordtype">intent(inout)</span> :: this(:)</div>
 <div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span> </div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>    <span class="keywordtype">integer(kind=i_kind)</span> :: i</div>
 <div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span> </div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span><span class="keyword">end module </span><a class="code hl_namespace" href="namespacecamp__rxn__condensed__phase__diffusion.html">camp_rxn_condensed_phase_diffusion</a></div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>    <span class="keywordflow">do</span> i = 1, <span class="keyword">size</span>(this)</div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>      <span class="keyword">call </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a8eebec681f9d24bd7741bb357f7c4e43">finalize</a>(this(i))</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span><span class="keywordflow">    end do</span></div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span> </div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>  <span class="keyword">end subroutine </span><a class="code hl_function" href="namespacecamp__aero__phase__data.html#a0e828293ef8b5cc169dfe653abed14e8">finalize_array</a></div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span> </div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span><span class="comment">!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!</span></div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span> </div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span><span class="keyword">end module </span><a class="code hl_namespace" href="namespacecamp__rxn__condensed__phase__diffusion.html">camp_rxn_condensed_phase_diffusion</a></div>
 <div class="ttc" id="ainterfacecamp__aero__rep__data_1_1adjacent__phases_html"><div class="ttname"><a href="interfacecamp__aero__rep__data_1_1adjacent__phases.html">camp_aero_rep_data::adjacent_phases</a></div><div class="ttdoc">Determine if specified phase(s) exist in adjacent layers. Returns array of phase_ids for adjacent pha...</div><div class="ttdef"><b>Definition:</b> <a href="aero__rep__data_8_f90_source.html#l00396">aero_rep_data.F90:396</a></div></div>
 <div class="ttc" id="ainterfacecamp__aero__rep__data_1_1initialize_html"><div class="ttname"><a href="interfacecamp__aero__rep__data_1_1initialize.html">camp_aero_rep_data::initialize</a></div><div class="ttdoc">Initialize the aerosol representation data, validating component data and loading any required inform...</div><div class="ttdef"><b>Definition:</b> <a href="aero__rep__data_8_f90_source.html#l00204">aero_rep_data.F90:204</a></div></div>
 <div class="ttc" id="ainterfacecamp__util_1_1to__string_html"><div class="ttname"><a href="interfacecamp__util_1_1to__string.html">camp_util::to_string</a></div><div class="ttdoc">Interface for to_string functions.</div><div class="ttdef"><b>Definition:</b> <a href="util_8_f90_source.html#l00032">util.F90:32</a></div></div>
@@ -490,7 +498,7 @@ $(function() {
 <div class="ttc" id="astructcamp__aero__rep__data_1_1index__pair__t_html"><div class="ttname"><a href="structcamp__aero__rep__data_1_1index__pair__t.html">camp_aero_rep_data::index_pair_t</a></div><div class="ttdoc">Define index_pair array for adjacent_phases functions.</div><div class="ttdef"><b>Definition:</b> <a href="aero__rep__data_8_f90_source.html#l00190">aero_rep_data.F90:190</a></div></div>
 <div class="ttc" id="astructcamp__chem__spec__data_1_1chem__spec__data__t_html"><div class="ttname"><a href="structcamp__chem__spec__data_1_1chem__spec__data__t.html">camp_chem_spec_data::chem_spec_data_t</a></div><div class="ttdoc">Chemical species data.</div><div class="ttdef"><b>Definition:</b> <a href="chem__spec__data_8_f90_source.html#l00068">chem_spec_data.F90:68</a></div></div>
 <div class="ttc" id="astructcamp__property_1_1property__t_html"><div class="ttname"><a href="structcamp__property_1_1property__t.html">camp_property::property_t</a></div><div class="ttdoc">Property data.</div><div class="ttdef"><b>Definition:</b> <a href="property_8_f90_source.html#l00029">property.F90:29</a></div></div>
-<div class="ttc" id="astructcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t_html"><div class="ttname"><a href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">camp_rxn_condensed_phase_diffusion::rxn_condensed_phase_diffusion_t</a></div><div class="ttdoc">Generic test reaction data type.</div><div class="ttdef"><b>Definition:</b> <a href="rxn__condensed__phase__diffusion_8_f90_source.html#l00091">rxn_condensed_phase_diffusion.F90:91</a></div></div>
+<div class="ttc" id="astructcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t_html"><div class="ttname"><a href="structcamp__rxn__condensed__phase__diffusion_1_1rxn__condensed__phase__diffusion__t.html">camp_rxn_condensed_phase_diffusion::rxn_condensed_phase_diffusion_t</a></div><div class="ttdoc">Generic test reaction data type.</div><div class="ttdef"><b>Definition:</b> <a href="rxn__condensed__phase__diffusion_8_f90_source.html#l00103">rxn_condensed_phase_diffusion.F90:103</a></div></div>
 <div class="ttc" id="astructcamp__rxn__data_1_1rxn__data__t_html"><div class="ttname"><a href="structcamp__rxn__data_1_1rxn__data__t.html">camp_rxn_data::rxn_data_t</a></div><div class="ttdoc">Abstract reaction data type.</div><div class="ttdef"><b>Definition:</b> <a href="rxn__data_8_f90_source.html#l00100">rxn_data.F90:100</a></div></div>
 <div class="ttc" id="astructcamp__util_1_1string__t_html"><div class="ttname"><a href="structcamp__util_1_1string__t.html">camp_util::string_t</a></div><div class="ttdoc">String type for building arrays of string of various size.</div><div class="ttdef"><b>Definition:</b> <a href="util_8_f90_source.html#l00038">util.F90:38</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
